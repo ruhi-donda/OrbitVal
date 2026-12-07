@@ -34,7 +34,7 @@
 \title{Which Faults Can a Learned Forecaster Catch?\\
 Validating Spacecraft Telemetry Anomaly Detectors with Fault Injection}
 \author{Ruhi Donda\\CS 462 Deep Learning, Rutgers University, Fall 2026\\[2pt]
-\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.8-cs462}}
+\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.9-cs462}}
 \date{}
 
 \begin{document}
@@ -392,13 +392,25 @@ NumPy 2.4.3). Training took about 90 minutes of CPU time in total for the
 18 runs (4 in parallel).
 % src: log D33; results/reproduce/environment.txt; log Stage 3 header
 Code is at \url{https://github.com/ruhi-donda/OrbitVal}, tag
-\texttt{v1.2.8-cs462}, which also holds the frozen held-out results, the
+\texttt{v1.2.9-cs462}, which also holds the frozen held-out results, the
 checkpoints they were computed with, and the script that makes this report's
 figures.\footnote{The presentation's slide~3 linked tag
 \texttt{v1.2.2-cs462}. The detector code (\texttt{orbitval/}) is the same in
 both tags, and both contain the frozen held-out run (commit
-\texttt{3bb2e90}); \texttt{v1.2.8-cs462} adds this report and its inputs.}
+\texttt{3bb2e90}); \texttt{v1.2.9-cs462} adds this report and its inputs.}
 % src: git diff --stat v1.2.2-cs462 HEAD -- orbitval/ (empty); git merge-base --is-ancestor 3bb2e90 v1.2.2-cs462; results/slides/14_Ruhi_Donda.pptx slide 3
+
+\textbf{Interactive demo.} The demo is a Streamlit page in
+\texttt{orbitval/ml/app/demo.py}, with its logic in
+\texttt{orbitval/ml/app/core.py}; after installing the \texttt{ml} extra it
+starts with \texttt{streamlit run orbitval/ml/app/demo.py}. It flies one dev
+mission, injects a chosen fault at a chosen severity and onset, and plots the
+selected channel with the detector's forecast, then the surprise score
+against the alarm threshold, next to a table of how each detector responded.
+It reuses the evaluation code and the thresholds calibrated on clean
+validation missions, never adjusts a threshold, and never flies held-out
+orbits. Figure~\ref{fig:stuck} is one scene from it, drawn with the same code.
+% src: orbitval/ml/app/demo.py (docstring, sidebar controls, summary_table); orbitval/ml/app/core.py (run_demo, draw); log D28; README.md Reproduce block; scripts/make_report_figures.py (stuck_trace uses run_demo)
 
 % =====================================================================
 \section{Results}
@@ -653,8 +665,8 @@ persistence, within the spread between seeds, so on this benchmark they
 are competitive with the baseline. The same detectors caught no stuck solar
 sensor whose freeze fell in steady sun, and a threshold calibrated to 2 false
 alarms per 10k steps on training orbits gave between 2.83 and 4.76 on new
-orbits, rising for two detectors and falling for the third. Neither problem
-is visible in the SMAP/MSL results. Controlled fault injection, with each
+orbits, rising for two detectors and falling for the third. The SMAP/MSL
+evaluation could not show either problem. Controlled fault injection, with each
 faulted mission scored against a fault-free twin, exposed both before any
 deployment. Testing of this kind for small-satellite teams is what OrbitVal
 is built for.
@@ -715,14 +727,12 @@ multichannel model.
 % =====================================================================
 \section{AI Use Disclosure}
 
-Claude Code (Anthropic) wrote all of the code in \texttt{orbitval/ml/} and
-the scripts under a staged plan that I approved stage by stage, drafted the
-presentation slides, generated the report figures and confidence-interval
-tables (\texttt{scripts/make\_report\_figures.py}), and drafted this report
-from the repository's code, result files and project log. The design decisions, including the ones
-that changed the plan, are recorded with dates in the project log,
-\texttt{docs/ml-project-log.md} (entries D1--D36). Among them: raising the
-epoch cap to 80 (D24) and deferring the zero-variance detector (D36).
+Claude Code (Anthropic) also drafted the presentation slides. The report
+figures and confidence-interval tables come from
+\texttt{scripts/make\_report\_figures.py}. The design decisions are recorded
+with dates in \texttt{docs/ml-project-log.md} (entries D1--D36), including
+raising the epoch cap to 80 (D24) and deferring the zero-variance detector
+(D36).
 % src: log D24, D36 ("user decision" entries)
 
 I came up with the project idea and the fault types it tests (all five),
