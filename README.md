@@ -38,6 +38,13 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+For the detector-validation mode and the CS462 report (torch, matplotlib,
+streamlit), install the `ml` extra as well:
+
+```bash
+pip install -e ".[ml]"
+```
+
 ---
 
 ## Quick start
@@ -364,7 +371,9 @@ once and then frozen** (commit `3bb2e90`; `results/heldout/frozen.json`
 records the commit and checkpoint hashes). Nothing was tuned on it.
 Numbers marked *dev* come from the development data used while building.
 The full record of decisions and results is in
-[docs/ml-project-log.md](docs/ml-project-log.md).
+[docs/ml-project-log.md](docs/ml-project-log.md), and the written report is
+[docs/report/report.pdf](docs/report/report.pdf) (source:
+[docs/report/report.tex](docs/report/report.tex)).
 
 ### NASA SMAP/MSL, held-out channels
 
@@ -446,8 +455,15 @@ scripts/download_telemanom.sh
 scripts/reproduce.sh --compare results/stage3       # dev results, about 30 min on 4 jobs
 scripts/reproduce.sh --held-out                      # also repeats the held-out run
 .venv/bin/python scripts/make_slide_figures.py       # figures in results/slides/
+.venv/bin/python scripts/make_report_figures.py      # report figures and tables in docs/report/
 streamlit run orbitval/ml/app/demo.py                # live demo, CPU, saved weights
 ```
+
+`make_report_figures.py` reads only tracked files (the frozen held-out run in
+`results/heldout/` and the checkpoints in `results/stage3/weights/`), so it
+works on a fresh clone without the dataset or any training. The report itself
+is [docs/report/report.pdf](docs/report/report.pdf); rebuild it with
+`cd docs/report && tectonic report.tex`.
 
 ---
 
