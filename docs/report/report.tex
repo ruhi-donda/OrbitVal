@@ -34,7 +34,7 @@
 \title{Which Faults Can a Learned Forecaster Catch?\\
 Validating Spacecraft Telemetry Anomaly Detectors with Fault Injection}
 \author{Ruhi Donda\\CS 462 Deep Learning, Rutgers University, Fall 2026\\[2pt]
-\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.7-cs462}}
+\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.8-cs462}}
 \date{}
 
 \begin{document}
@@ -392,12 +392,12 @@ NumPy 2.4.3). Training took about 90 minutes of CPU time in total for the
 18 runs (4 in parallel).
 % src: log D33; results/reproduce/environment.txt; log Stage 3 header
 Code is at \url{https://github.com/ruhi-donda/OrbitVal}, tag
-\texttt{v1.2.7-cs462}, which also holds the frozen held-out results, the
+\texttt{v1.2.8-cs462}, which also holds the frozen held-out results, the
 checkpoints they were computed with, and the script that makes this report's
 figures.\footnote{The presentation's slide~3 linked tag
 \texttt{v1.2.2-cs462}. The detector code (\texttt{orbitval/}) is the same in
 both tags, and both contain the frozen held-out run (commit
-\texttt{3bb2e90}); \texttt{v1.2.7-cs462} adds this report and its inputs.}
+\texttt{3bb2e90}); \texttt{v1.2.8-cs462} adds this report and its inputs.}
 % src: git diff --stat v1.2.2-cs462 HEAD -- orbitval/ (empty); git merge-base --is-ancestor 3bb2e90 v1.2.2-cs462; results/slides/14_Ruhi_Donda.pptx slide 3
 
 % =====================================================================
@@ -645,6 +645,22 @@ threshold set on clean validation data from training orbits gave between
 2.83 and 4.76 false alarms per 10k on new orbits, in different directions for
 different detectors.
 \end{enumerate}
+
+\subsection{Implications for practice}
+
+On SMAP the networks detected 28 to 35 of 49 events against 30 for
+persistence, within the spread between seeds, so on this benchmark they
+are competitive with the baseline. The same detectors caught no stuck solar
+sensor whose freeze fell in steady sun, and a threshold calibrated to 2 false
+alarms per 10k steps on training orbits gave between 2.83 and 4.76 on new
+orbits, rising for two detectors and falling for the third. Neither problem
+is visible in the SMAP/MSL results. Controlled fault injection, with each
+faulted mission scored against a fault-free twin, exposed both before any
+deployment. Testing of this kind for small-satellite teams is what OrbitVal
+is built for.
+% src: SMAP recall: results/heldout/heldout_report.txt lines 6-24;
+%      stuck sensor in steady sun: results/heldout/heldout_report.txt "stuck_sensor by lighting"; log D34;
+%      false alarms on new orbits: log D34 ("Clean-twin false alarms per 10k")
 
 % =====================================================================
 \section{Limitations}
