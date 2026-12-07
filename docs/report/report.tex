@@ -34,7 +34,7 @@
 \title{Which Faults Can a Learned Forecaster Catch?\\
 Validating Spacecraft Telemetry Anomaly Detectors with Fault Injection}
 \author{Ruhi Donda\\CS 462 Deep Learning, Rutgers University, Fall 2026\\[2pt]
-\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.6-cs462}}
+\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.7-cs462}}
 \date{}
 
 \begin{document}
@@ -392,12 +392,12 @@ NumPy 2.4.3). Training took about 90 minutes of CPU time in total for the
 18 runs (4 in parallel).
 % src: log D33; results/reproduce/environment.txt; log Stage 3 header
 Code is at \url{https://github.com/ruhi-donda/OrbitVal}, tag
-\texttt{v1.2.6-cs462}, which also holds the frozen held-out results, the
+\texttt{v1.2.7-cs462}, which also holds the frozen held-out results, the
 checkpoints they were computed with, and the script that makes this report's
 figures.\footnote{The presentation's slide~3 linked tag
 \texttt{v1.2.2-cs462}. The detector code (\texttt{orbitval/}) is the same in
 both tags, and both contain the frozen held-out run (commit
-\texttt{3bb2e90}); \texttt{v1.2.6-cs462} adds this report and its inputs.}
+\texttt{3bb2e90}); \texttt{v1.2.7-cs462} adds this report and its inputs.}
 % src: git diff --stat v1.2.2-cs462 HEAD -- orbitval/ (empty); git merge-base --is-ancestor 3bb2e90 v1.2.2-cs462; results/slides/14_Ruhi_Donda.pptx slide 3
 
 % =====================================================================
@@ -699,12 +699,11 @@ multichannel model.
 % =====================================================================
 \section{AI Use Disclosure}
 
-Claude Code (Anthropic) wrote most of the code in \texttt{orbitval/ml/} and
+Claude Code (Anthropic) wrote all of the code in \texttt{orbitval/ml/} and
 the scripts under a staged plan that I approved stage by stage, drafted the
 presentation slides, generated the report figures and confidence-interval
 tables (\texttt{scripts/make\_report\_figures.py}), and drafted this report
-from the repository's code, result files and project log. I reviewed each
-stage before the next one started. The design decisions, including the ones
+from the repository's code, result files and project log. The design decisions, including the ones
 that changed the plan, are recorded with dates in the project log,
 \texttt{docs/ml-project-log.md} (entries D1--D36). Among them: raising the
 epoch cap to 80 (D24) and deferring the zero-variance detector (D36).
