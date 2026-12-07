@@ -24,3 +24,9 @@ docs-template/README.md
 /data/
 /results/*
 !/results/slides/
+# Inputs of scripts/make_report_figures.py: the frozen held-out run and the
+# Stage 3 checkpoints it hashed (results/heldout/frozen.json).
+!/results/heldout/
+!/results/stage3/
+/results/stage3/*
+!/results/stage3/weights/

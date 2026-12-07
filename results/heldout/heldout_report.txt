@@ -1,0 +1,455 @@
+HELD-OUT RUN, commit 3bb2e90, frozen 2026-11-08T02:50:32-0500
+False alarms shown as grace 74/grace 10.
+
+=== SMAP held-out channels: headline (one-sided at 2), then two-sided ===
+persistence  seed 0  (37 channels)
+    one-sided  recall 30/49  FA 36/36 runs (1.48/1.46 per 10k)  delay 34  F1 0.009  PR-AUC 0.156
+    two-sided  recall 23/49  FA 24/24 runs (0.98/0.97 per 10k)  delay 34  F1 0.002  PR-AUC 0.159
+lstm         seed 0  (37 channels)
+    one-sided  recall 31/49  FA 13/13 runs (0.53/0.53 per 10k)  delay 33  F1 0.010  PR-AUC 0.174
+    two-sided  recall 30/49  FA 66/66 runs (2.71/2.68 per 10k)  delay 48  F1 0.016  PR-AUC 0.197
+lstm         seed 1  (37 channels)
+    one-sided  recall 34/49  FA 25/25 runs (1.03/1.01 per 10k)  delay 34  F1 0.013  PR-AUC 0.175
+    two-sided  recall 29/49  FA 91/91 runs (3.73/3.69 per 10k)  delay 49  F1 0.014  PR-AUC 0.182
+lstm         seed 2  (37 channels)
+    one-sided  recall 28/49  FA 13/13 runs (0.53/0.53 per 10k)  delay 38  F1 0.009  PR-AUC 0.166
+    two-sided  recall 25/49  FA 35/35 runs (1.44/1.42 per 10k)  delay 43  F1 0.011  PR-AUC 0.195
+gru          seed 0  (37 channels)
+    one-sided  recall 30/49  FA 26/26 runs (1.07/1.06 per 10k)  delay 29  F1 0.010  PR-AUC 0.176
+    two-sided  recall 26/49  FA 44/44 runs (1.81/1.79 per 10k)  delay 46  F1 0.008  PR-AUC 0.191
+gru          seed 1  (37 channels)
+    one-sided  recall 32/49  FA 27/27 runs (1.11/1.10 per 10k)  delay 28  F1 0.012  PR-AUC 0.171
+    two-sided  recall 27/49  FA 40/40 runs (1.64/1.62 per 10k)  delay 43  F1 0.017  PR-AUC 0.199
+gru          seed 2  (37 channels)
+    one-sided  recall 35/49  FA 30/30 runs (1.23/1.22 per 10k)  delay 34  F1 0.012  PR-AUC 0.182
+    two-sided  recall 26/49  FA 12/12 runs (0.49/0.49 per 10k)  delay 46  F1 0.008  PR-AUC 0.184
+
+=== MSL held-out channels: headline (one-sided at 2), then two-sided ===
+persistence  seed 0  (19 channels)
+    one-sided  recall 4/25  FA 4/4 runs (0.94/0.92 per 10k)  delay 11  F1 0.002  PR-AUC 0.149
+    two-sided  recall 4/25  FA 14/14 runs (3.31/3.20 per 10k)  delay 11  F1 0.002  PR-AUC 0.106
+lstm         seed 0  (19 channels)
+    one-sided  recall 7/25  FA 16/16 runs (3.78/3.66 per 10k)  delay 14  F1 0.008  PR-AUC 0.158
+    two-sided  recall 7/25  FA 16/16 runs (3.78/3.66 per 10k)  delay 14  F1 0.023  PR-AUC 0.114
+lstm         seed 1  (19 channels)
+    one-sided  recall 6/25  FA 6/6 runs (1.42/1.37 per 10k)  delay 13  F1 0.004  PR-AUC 0.180
+    two-sided  recall 4/25  FA 11/11 runs (2.60/2.52 per 10k)  delay 11  F1 0.002  PR-AUC 0.094
+lstm         seed 2  (19 channels)
+    one-sided  recall 6/25  FA 8/8 runs (1.89/1.83 per 10k)  delay 13  F1 0.005  PR-AUC 0.175
+    two-sided  recall 7/25  FA 6/6 runs (1.42/1.37 per 10k)  delay 14  F1 0.014  PR-AUC 0.113
+gru          seed 0  (19 channels)
+    one-sided  recall 7/25  FA 12/12 runs (2.83/2.75 per 10k)  delay 14  F1 0.005  PR-AUC 0.167
+    two-sided  recall 7/25  FA 9/9 runs (2.12/2.06 per 10k)  delay 14  F1 0.004  PR-AUC 0.106
+gru          seed 1  (19 channels)
+    one-sided  recall 6/25  FA 4/4 runs (0.94/0.92 per 10k)  delay 14  F1 0.003  PR-AUC 0.163
+    two-sided  recall 6/25  FA 2/2 runs (0.47/0.46 per 10k)  delay 14  F1 0.002  PR-AUC 0.103
+gru          seed 2  (19 channels)
+    one-sided  recall 6/25  FA 7/7 runs (1.65/1.60 per 10k)  delay 13  F1 0.004  PR-AUC 0.174
+    two-sided  recall 6/25  FA 13/13 runs (3.07/2.97 per 10k)  delay 13  F1 0.003  PR-AUC 0.096
+
+=== OrbitVal held-out orbits, persistence, seeds [0] pooled: missions detected ===
+one-sided at 2 (headline)
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout             0/20     0/20    17/20    20/20    20/20    20/20    20/20
+  sensor_noise               0/20     0/20     5/20    13/20    19/20    20/20    20/20
+  eclipse_power_stress       0/20     0/20     0/20    16/20    20/20    20/20    20/20
+  sensor_drift               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+  stuck_sensor               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+one-sided at 2, alarm not also in the clean twin
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout             0/20     0/20    17/20    20/20    20/20    20/20    20/20
+  sensor_noise               0/20     0/20     5/20    13/20    19/20    20/20    20/20
+  eclipse_power_stress       0/20     0/20     0/20    16/20    20/20    20/20    20/20
+  sensor_drift               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+  stuck_sensor               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+two-sided
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout             0/20     0/20    17/20    20/20    20/20    20/20    20/20
+  sensor_noise               0/20     0/20     4/20    13/20    19/20    20/20    20/20
+  eclipse_power_stress       0/20     0/20     0/20    16/20    20/20    20/20    20/20
+  sensor_drift               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+  stuck_sensor               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+low side, attributable
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout             0/20     0/20     0/20     0/20     0/20     0/20     0/20
+  sensor_noise               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+  eclipse_power_stress       0/20     0/20     0/20     0/20     0/20     0/20     0/20
+  sensor_drift               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+  stuck_sensor               0/20     0/20     0/20     0/20     0/20     0/20     0/20
+one_sided false alarms per 10k on faulted missions, mean over cells: 3.87/3.94; on clean twins: 4.46
+two_sided false alarms per 10k on faulted missions, mean over cells: 12.75/12.06; on clean twins: 11.61
+
+=== OrbitVal held-out orbits, lstm, seeds [0, 1, 2] pooled: missions detected ===
+one-sided at 2 (headline)
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout            26/60    59/60    60/60    60/60    60/60    60/60    60/60
+  sensor_noise              18/60    54/60    60/60    60/60    60/60    60/60    60/60
+  eclipse_power_stress       1/60    13/60    60/60    60/60    60/60    60/60    60/60
+  sensor_drift               1/60     1/60     1/60     1/60     1/60     3/60    12/60
+  stuck_sensor               6/60     6/60     6/60     6/60     6/60     6/60     6/60
+one-sided at 2, alarm not also in the clean twin
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout            25/60    58/60    59/60    59/60    59/60    59/60    59/60
+  sensor_noise              17/60    53/60    59/60    59/60    59/60    59/60    59/60
+  eclipse_power_stress       0/60    12/60    59/60    59/60    59/60    59/60    59/60
+  sensor_drift               0/60     0/60     0/60     0/60     0/60     2/60    12/60
+  stuck_sensor               5/60     5/60     5/60     5/60     5/60     5/60     5/60
+two-sided
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout            26/60    59/60    60/60    60/60    60/60    60/60    60/60
+  sensor_noise              18/60    54/60    60/60    60/60    60/60    60/60    60/60
+  eclipse_power_stress       1/60    11/60    60/60    60/60    60/60    60/60    60/60
+  sensor_drift               1/60     1/60     1/60     1/60     1/60     2/60    12/60
+  stuck_sensor               6/60     6/60     6/60     6/60     6/60     6/60     6/60
+low side, attributable
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout             0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  sensor_noise               0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  eclipse_power_stress       0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  sensor_drift               0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  stuck_sensor               0/60     0/60     0/60     0/60     0/60     0/60     0/60
+one_sided false alarms per 10k on faulted missions, mean over cells: 4.60/4.53; on clean twins: 4.76
+two_sided false alarms per 10k on faulted missions, mean over cells: 5.01/4.80; on clean twins: 5.06
+
+=== OrbitVal held-out orbits, gru, seeds [0, 1, 2] pooled: missions detected ===
+one-sided at 2 (headline)
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout            37/60    60/60    60/60    60/60    60/60    60/60    60/60
+  sensor_noise              32/60    60/60    60/60    60/60    60/60    60/60    60/60
+  eclipse_power_stress       0/60    12/60    60/60    60/60    60/60    60/60    60/60
+  sensor_drift               0/60     0/60     0/60     0/60     0/60     0/60     4/60
+  stuck_sensor              20/60    20/60    20/60    20/60    20/60    20/60    20/60
+one-sided at 2, alarm not also in the clean twin
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout            37/60    60/60    60/60    60/60    60/60    60/60    60/60
+  sensor_noise              32/60    60/60    60/60    60/60    60/60    60/60    60/60
+  eclipse_power_stress       0/60    12/60    60/60    60/60    60/60    60/60    60/60
+  sensor_drift               0/60     0/60     0/60     0/60     0/60     0/60     4/60
+  stuck_sensor              20/60    20/60    20/60    20/60    20/60    20/60    20/60
+two-sided
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout            37/60    60/60    60/60    60/60    60/60    60/60    60/60
+  sensor_noise              30/60    60/60    60/60    60/60    60/60    60/60    60/60
+  eclipse_power_stress       0/60     9/60    60/60    60/60    60/60    60/60    60/60
+  sensor_drift               1/60     1/60     1/60     1/60     1/60     1/60     4/60
+  stuck_sensor              18/60    18/60    18/60    18/60    18/60    18/60    18/60
+low side, attributable
+                             0.05      0.1      0.2     0.35      0.5     0.75      1.0
+  power_brownout             0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  sensor_noise               0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  eclipse_power_stress       0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  sensor_drift               0/60     0/60     0/60     0/60     0/60     0/60     0/60
+  stuck_sensor               0/60     0/60     0/60     0/60     0/60     0/60     0/60
+one_sided false alarms per 10k on faulted missions, mean over cells: 2.00/3.24; on clean twins: 2.83
+two_sided false alarms per 10k on faulted missions, mean over cells: 1.76/2.80; on clean twins: 2.53
+
+
+######## Two-sided detail, same tables as on dev ########
+
+False alarms are runs, shown as grace 74/grace 10.
+
+=== OrbitVal test missions: thresholds and clean false alarms per side ===
+gru          seed 0  one-sided 5.92, high 6.18, low 2.73
+    val        33600 steps: one_sided 6, high_only 3, low_only 3, two_sided 6; time in low alarm 0.01%, lowest z -2.77
+    clean_test 22400 steps: one_sided 7, high_only 4, low_only 4, two_sided 8; time in low alarm 0.02%, lowest z -2.95
+gru          seed 1  one-sided 5.93, high 6.11, low 2.87
+    val        33600 steps: one_sided 6, high_only 3, low_only 3, two_sided 6; time in low alarm 0.01%, lowest z -2.98
+    clean_test 22400 steps: one_sided 4, high_only 2, low_only 0, two_sided 2; time in low alarm 0.00%, lowest z -2.83
+gru          seed 2  one-sided 6.00, high 6.16, low 2.79
+    val        33600 steps: one_sided 6, high_only 3, low_only 3, two_sided 6; time in low alarm 0.01%, lowest z -3.10
+    clean_test 22400 steps: one_sided 8, high_only 3, low_only 4, two_sided 7; time in low alarm 0.03%, lowest z -3.06
+lstm         seed 0  one-sided 5.66, high 5.76, low 2.97
+    val        33600 steps: one_sided 6, high_only 3, low_only 3, two_sided 6; time in low alarm 0.01%, lowest z -3.30
+    clean_test 22400 steps: one_sided 7, high_only 5, low_only 0, two_sided 5; time in low alarm 0.00%, lowest z -2.78
+lstm         seed 1  one-sided 5.57, high 5.64, low 2.70
+    val        33600 steps: one_sided 6, high_only 3, low_only 3, two_sided 6; time in low alarm 0.01%, lowest z -2.88
+    clean_test 22400 steps: one_sided 14, high_only 12, low_only 6, two_sided 18; time in low alarm 0.03%, lowest z -2.86
+lstm         seed 2  one-sided 5.48, high 5.55, low 2.82
+    val        33600 steps: one_sided 6, high_only 3, low_only 3, two_sided 6; time in low alarm 0.01%, lowest z -3.31
+    clean_test 22400 steps: one_sided 11, high_only 11, low_only 0, two_sided 11; time in low alarm 0.00%, lowest z -2.74
+persistence  seed 0  one-sided 5.58, high 5.61, low 2.71
+    val        33600 steps: one_sided 6, high_only 3, low_only 3, two_sided 6; time in low alarm 0.02%, lowest z -2.77
+    clean_test 22400 steps: one_sided 10, high_only 7, low_only 19, two_sided 26; time in low alarm 0.33%, lowest z -3.19
+
+=== OrbitVal: detected missions, all seeds pooled ===
+
+stuck_sensor
+                                   0.05      0.1      0.2     0.35      0.5     0.75      1.0
+persistence one-sided at 2         0/20     0/20     0/20     0/20     0/20     0/20     0/20
+persistence high side at 1         0/20     0/20     0/20     0/20     0/20     0/20     0/20
+persistence low side at 1          0/20     0/20     0/20     0/20     0/20     0/20     0/20
+          on a changed channel     0/20     0/20     0/20     0/20     0/20     0/20     0/20
+          and not in clean twin     0/20     0/20     0/20     0/20     0/20     0/20     0/20
+          also in clean twin       0/20     0/20     0/20     0/20     0/20     0/20     0/20
+persistence two-sided              0/20     0/20     0/20     0/20     0/20     0/20     0/20
+lstm        one-sided at 2         6/60     6/60     6/60     6/60     6/60     6/60     6/60
+lstm        high side at 1         6/60     6/60     6/60     6/60     6/60     6/60     6/60
+lstm        low side at 1          0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          on a changed channel     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          and not in clean twin     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          also in clean twin       0/60     0/60     0/60     0/60     0/60     0/60     0/60
+lstm        two-sided              6/60     6/60     6/60     6/60     6/60     6/60     6/60
+gru         one-sided at 2        20/60    20/60    20/60    20/60    20/60    20/60    20/60
+gru         high side at 1        17/60    17/60    17/60    17/60    17/60    17/60    17/60
+gru         low side at 1          1/60     1/60     1/60     1/60     1/60     1/60     1/60
+          on a changed channel     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          and not in clean twin     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          also in clean twin       1/60     1/60     1/60     1/60     1/60     1/60     1/60
+gru         two-sided             18/60    18/60    18/60    18/60    18/60    18/60    18/60
+
+sensor_drift
+                                   0.05      0.1      0.2     0.35      0.5     0.75      1.0
+persistence one-sided at 2         0/20     0/20     0/20     0/20     0/20     0/20     0/20
+persistence high side at 1         0/20     0/20     0/20     0/20     0/20     0/20     0/20
+persistence low side at 1          0/20     0/20     0/20     0/20     0/20     0/20     0/20
+          on a changed channel     0/20     0/20     0/20     0/20     0/20     0/20     0/20
+          and not in clean twin     0/20     0/20     0/20     0/20     0/20     0/20     0/20
+          also in clean twin       0/20     0/20     0/20     0/20     0/20     0/20     0/20
+persistence two-sided              0/20     0/20     0/20     0/20     0/20     0/20     0/20
+lstm        one-sided at 2         1/60     1/60     1/60     1/60     1/60     3/60    12/60
+lstm        high side at 1         1/60     1/60     1/60     1/60     1/60     2/60    12/60
+lstm        low side at 1          0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          on a changed channel     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          and not in clean twin     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          also in clean twin       0/60     0/60     0/60     0/60     0/60     0/60     0/60
+lstm        two-sided              1/60     1/60     1/60     1/60     1/60     2/60    12/60
+gru         one-sided at 2         0/60     0/60     0/60     0/60     0/60     0/60     4/60
+gru         high side at 1         0/60     0/60     0/60     0/60     0/60     0/60     3/60
+gru         low side at 1          1/60     1/60     1/60     1/60     1/60     1/60     1/60
+          on a changed channel     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          and not in clean twin     0/60     0/60     0/60     0/60     0/60     0/60     0/60
+          also in clean twin       1/60     1/60     1/60     1/60     1/60     1/60     1/60
+gru         two-sided              1/60     1/60     1/60     1/60     1/60     1/60     4/60
+
+=== OrbitVal: stuck_sensor by lighting, all severities and seeds ===
+persistence  sunlit    n=35   one-sided 0    low 0    attributable 0    two-sided 0
+persistence  eclipse   n=14   one-sided 0    low 0    attributable 0    two-sided 0
+persistence  crossing  n=91   one-sided 0    low 0    attributable 0    two-sided 0
+lstm         sunlit    n=105  one-sided 0    low 0    attributable 0    two-sided 0
+lstm         eclipse   n=42   one-sided 0    low 0    attributable 0    two-sided 0
+lstm         crossing  n=273  one-sided 42   low 0    attributable 0    two-sided 42
+gru          sunlit    n=105  one-sided 0    low 0    attributable 0    two-sided 0
+gru          eclipse   n=42   one-sided 0    low 0    attributable 0    two-sided 0
+gru          crossing  n=273  one-sided 140  low 7    attributable 0    two-sided 126
+
+=== OrbitVal: how low z gets on the changed channel, severity 1.0 ===
+persistence  seed 0  low threshold 2.71; lowest clean z: solar_power_w -0.99, battery_charge_wh -2.77, temperature_c -2.03, magnetometer_x -1.95, magnetometer_y -2.26, magnetometer_z -1.69
+    stuck_sensor  sunlit    n=5   lowest z -0.93, mean -0.91; mean floor there -0.93
+    stuck_sensor  eclipse   n=2   lowest z -0.97, mean -0.95; mean floor there -0.98
+    stuck_sensor  crossing  n=13  lowest z -1.01, mean -0.97; mean floor there -0.99
+    sensor_drift  sunlit    n=5   lowest z -0.57, mean -0.29; mean floor there -2.96
+    sensor_drift  eclipse   n=2   lowest z -1.51, mean -1.31; mean floor there -2.56
+    sensor_drift  crossing  n=13  lowest z -1.71, mean -1.16; mean floor there -2.63
+lstm         seed 0  low threshold 2.97; lowest clean z: solar_power_w -0.82, battery_charge_wh -2.17, temperature_c -2.45, magnetometer_x -3.30, magnetometer_y -3.03, magnetometer_z -1.66
+    stuck_sensor  sunlit    n=5   lowest z -0.86, mean -0.78; mean floor there -0.84
+    stuck_sensor  eclipse   n=2   lowest z -0.68, mean -0.67; mean floor there -0.82
+    stuck_sensor  crossing  n=13  lowest z -0.85, mean -0.37; mean floor there -0.82
+    sensor_drift  sunlit    n=5   lowest z -1.25, mean -0.81; mean floor there -3.54
+    sensor_drift  eclipse   n=2   lowest z -1.24, mean -1.15; mean floor there -3.56
+    sensor_drift  crossing  n=13  lowest z -1.87, mean -1.17; mean floor there -3.40
+lstm         seed 1  low threshold 2.70; lowest clean z: solar_power_w -0.74, battery_charge_wh -2.30, temperature_c -2.49, magnetometer_x -2.88, magnetometer_y -2.78, magnetometer_z -2.19
+    stuck_sensor  sunlit    n=5   lowest z -0.82, mean -0.76; mean floor there -0.82
+    stuck_sensor  eclipse   n=2   lowest z -0.73, mean -0.73; mean floor there -0.84
+    stuck_sensor  crossing  n=13  lowest z -0.83, mean -0.48; mean floor there -0.83
+    sensor_drift  sunlit    n=5   lowest z -2.14, mean -1.05; mean floor there -3.54
+    sensor_drift  eclipse   n=2   lowest z -1.61, mean -1.25; mean floor there -3.64
+    sensor_drift  crossing  n=13  lowest z -2.03, mean -0.95; mean floor there -3.50
+lstm         seed 2  low threshold 2.82; lowest clean z: solar_power_w -0.74, battery_charge_wh -2.06, temperature_c -2.36, magnetometer_x -1.87, magnetometer_y -3.31, magnetometer_z -1.75
+    stuck_sensor  sunlit    n=5   lowest z -0.78, mean -0.77; mean floor there -0.88
+    stuck_sensor  eclipse   n=2   lowest z -0.67, mean -0.67; mean floor there -0.86
+    stuck_sensor  crossing  n=13  lowest z -0.88, mean -0.44; mean floor there -0.86
+    sensor_drift  sunlit    n=5   lowest z -2.05, mean -1.09; mean floor there -3.30
+    sensor_drift  eclipse   n=2   lowest z -1.61, mean -1.22; mean floor there -3.40
+    sensor_drift  crossing  n=13  lowest z -1.94, mean -1.12; mean floor there -3.39
+gru          seed 0  low threshold 2.73; lowest clean z: solar_power_w -0.77, battery_charge_wh -1.97, temperature_c -2.52, magnetometer_x -2.77, magnetometer_y -2.77, magnetometer_z -1.66
+    stuck_sensor  sunlit    n=5   lowest z -0.79, mean -0.73; mean floor there -0.78
+    stuck_sensor  eclipse   n=2   lowest z -0.71, mean -0.69; mean floor there -0.77
+    stuck_sensor  crossing  n=13  lowest z -0.71, mean -0.58; mean floor there -0.78
+    sensor_drift  sunlit    n=5   lowest z -2.08, mean -0.73; mean floor there -3.48
+    sensor_drift  eclipse   n=2   lowest z -1.27, mean -1.03; mean floor there -3.41
+    sensor_drift  crossing  n=13  lowest z -2.00, mean -1.15; mean floor there -3.43
+gru          seed 1  low threshold 2.87; lowest clean z: solar_power_w -0.81, battery_charge_wh -2.40, temperature_c -2.60, magnetometer_x -2.98, magnetometer_y -2.87, magnetometer_z -2.05
+    stuck_sensor  sunlit    n=5   lowest z -0.73, mean -0.68; mean floor there -0.86
+    stuck_sensor  eclipse   n=2   lowest z -0.70, mean -0.69; mean floor there -0.81
+    stuck_sensor  crossing  n=13  lowest z -0.72, mean -0.32; mean floor there -0.81
+    sensor_drift  sunlit    n=5   lowest z -1.41, mean -1.05; mean floor there -3.64
+    sensor_drift  eclipse   n=2   lowest z -1.50, mean -1.22; mean floor there -3.56
+    sensor_drift  crossing  n=13  lowest z -1.88, mean -1.30; mean floor there -3.48
+gru          seed 2  low threshold 2.79; lowest clean z: solar_power_w -0.74, battery_charge_wh -2.10, temperature_c -2.47, magnetometer_x -2.49, magnetometer_y -3.10, magnetometer_z -2.30
+    stuck_sensor  sunlit    n=5   lowest z -0.79, mean -0.74; mean floor there -0.81
+    stuck_sensor  eclipse   n=2   lowest z -0.71, mean -0.69; mean floor there -0.80
+    stuck_sensor  crossing  n=13  lowest z -0.69, mean -0.52; mean floor there -0.81
+    sensor_drift  sunlit    n=5   lowest z -1.84, mean -0.86; mean floor there -3.47
+    sensor_drift  eclipse   n=2   lowest z -1.00, mean -0.98; mean floor there -3.41
+    sensor_drift  crossing  n=13  lowest z -1.99, mean -1.07; mean floor there -3.42
+
+=== OrbitVal: events lost and gained, per fault, all seeds pooled ===
+(no twin) = the alarm did not also fire on the clean twin in the same steps
+persistence  power_brownout         one-sided   97/140 (97 no twin)  high   97  two-sided   97  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+persistence  sensor_noise           one-sided   77/140 (77 no twin)  high   76  two-sided   76  lost   1 (1 no twin)  kept by low   0  gained   0 (0 attributable)
+persistence  eclipse_power_stress   one-sided   76/140 (76 no twin)  high   76  two-sided   76  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+persistence  sensor_drift           one-sided    0/140 (0 no twin)  high    0  two-sided    0  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+persistence  stuck_sensor           one-sided    0/140 (0 no twin)  high    0  two-sided    0  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+lstm         power_brownout         one-sided  385/420 (378 no twin)  high  385  two-sided  385  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+lstm         sensor_noise           one-sided  372/420 (365 no twin)  high  372  two-sided  372  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+lstm         eclipse_power_stress   one-sided  314/420 (307 no twin)  high  312  two-sided  312  lost   2 (2 no twin)  kept by low   0  gained   0 (0 attributable)
+lstm         sensor_drift           one-sided   20/420 (14 no twin)  high   19  two-sided   19  lost   1 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+lstm         stuck_sensor           one-sided   42/420 (35 no twin)  high   42  two-sided   42  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+gru          power_brownout         one-sided  397/420 (397 no twin)  high  397  two-sided  397  lost   0 (0 no twin)  kept by low   0  gained   0 (0 attributable)
+gru          sensor_noise           one-sided  392/420 (392 no twin)  high  390  two-sided  390  lost   2 (2 no twin)  kept by low   0  gained   0 (0 attributable)
+gru          eclipse_power_stress   one-sided  312/420 (312 no twin)  high  309  two-sided  309  lost   3 (3 no twin)  kept by low   0  gained   0 (0 attributable)
+gru          sensor_drift           one-sided    4/420 (4 no twin)  high    3  two-sided   10  lost   1 (1 no twin)  kept by low   0  gained   7 (0 attributable)
+gru          stuck_sensor           one-sided  140/420 (140 no twin)  high  119  two-sided  126  lost  14 (14 no twin)  kept by low   7  gained   0 (0 attributable)
+
+=== OrbitVal: false alarms on faulted missions, mean per 10k over all cells ===
+persistence  seed 0  one_sided 3.87/3.94, high_only 3.15/3.03, low_only 9.60/9.03, two_sided 12.75/12.06
+lstm         seed 0  one_sided 2.76/3.10, high_only 2.26/2.31, low_only 0.00/0.00, two_sided 2.26/2.31
+lstm         seed 1  one_sided 6.23/5.95, high_only 5.24/5.01, low_only 2.70/2.54, two_sided 7.94/7.55
+lstm         seed 2  one_sided 4.82/4.54, high_only 4.82/4.54, low_only 0.00/0.00, two_sided 4.82/4.54
+gru          seed 0  one_sided 2.62/3.84, high_only 1.29/2.26, low_only 0.98/1.11, two_sided 2.28/3.37
+gru          seed 1  one_sided 0.77/2.12, high_only 0.03/1.27, low_only 0.00/0.00, two_sided 0.03/1.27
+gru          seed 2  one_sided 2.62/3.77, high_only 1.00/1.90, low_only 1.97/1.85, two_sided 2.97/3.76
+
+=== OrbitVal: where low-side false alarms happen, all seeds ===
+persistence, val
+    3 runs, 3 distinct (mission, start); share of scored time: {'sunlit': 0.6423809523809524, 'penumbra': 0.0024702380952380952, 'umbra': 0.3551488095238095}
+    lighting {'sunlit': 3}
+    channel  {'battery_charge_wh': 3}
+    steps since lighting change: <=10 0, 11-30 0, >30 3, none 0
+    run length: median 1, longest 4
+persistence, clean_test
+    19 runs, 19 distinct (mission, start); share of scored time: {'sunlit': 0.634375, 'penumbra': 0.0040178571428571425, 'umbra': 0.36160714285714285}
+    lighting {'sunlit': 18, 'umbra': 1}
+    channel  {'battery_charge_wh': 19}
+    steps since lighting change: <=10 1, 11-30 0, >30 18, none 0
+    run length: median 2, longest 12
+persistence, faulted_test
+    683 runs, 40 distinct (mission, start); share of scored time: {'sunlit': 0.634375, 'penumbra': 0.0040178571428571425, 'umbra': 0.36160714285714285}
+    lighting {'sunlit': 38, 'umbra': 1, 'penumbra': 1}
+    channel  {'battery_charge_wh': 40}
+    steps since lighting change: <=10 2, 11-30 0, >30 38, none 0
+    run length: median 2, longest 12
+lstm, val
+    9 runs, 9 distinct (mission, start); share of scored time: {'sunlit': 0.6423809523809524, 'penumbra': 0.0024702380952380952, 'umbra': 0.3551488095238095}
+    lighting {'sunlit': 6, 'umbra': 3}
+    channel  {'magnetometer_x': 4, 'magnetometer_y': 5}
+    steps since lighting change: <=10 1, 11-30 4, >30 4, none 0
+    run length: median 1, longest 3
+lstm, clean_test
+    6 runs, 6 distinct (mission, start); share of scored time: {'sunlit': 0.634375, 'penumbra': 0.0040178571428571425, 'umbra': 0.36160714285714285}
+    lighting {'sunlit': 4, 'umbra': 2}
+    channel  {'magnetometer_y': 4, 'magnetometer_x': 2}
+    steps since lighting change: <=10 4, 11-30 1, >30 1, none 0
+    run length: median 1, longest 1
+lstm, faulted_test
+    192 runs, 6 distinct (mission, start); share of scored time: {'sunlit': 0.634375, 'penumbra': 0.0040178571428571425, 'umbra': 0.36160714285714285}
+    lighting {'sunlit': 4, 'umbra': 2}
+    channel  {'magnetometer_y': 4, 'magnetometer_x': 2}
+    steps since lighting change: <=10 4, 11-30 1, >30 1, none 0
+    run length: median 1, longest 1
+gru, val
+    9 runs, 9 distinct (mission, start); share of scored time: {'sunlit': 0.6423809523809524, 'penumbra': 0.0024702380952380952, 'umbra': 0.3551488095238095}
+    lighting {'umbra': 7, 'sunlit': 2}
+    channel  {'magnetometer_y': 5, 'magnetometer_x': 4}
+    steps since lighting change: <=10 2, 11-30 6, >30 1, none 0
+    run length: median 1, longest 2
+gru, clean_test
+    8 runs, 8 distinct (mission, start); share of scored time: {'sunlit': 0.634375, 'penumbra': 0.0040178571428571425, 'umbra': 0.36160714285714285}
+    lighting {'umbra': 3, 'sunlit': 5}
+    channel  {'magnetometer_y': 8}
+    steps since lighting change: <=10 2, 11-30 3, >30 3, none 0
+    run length: median 1, longest 3
+gru, faulted_test
+    210 runs, 6 distinct (mission, start); share of scored time: {'sunlit': 0.634375, 'penumbra': 0.0040178571428571425, 'umbra': 0.36160714285714285}
+    lighting {'sunlit': 5, 'umbra': 1}
+    channel  {'magnetometer_y': 6}
+    steps since lighting change: <=10 2, 11-30 1, >30 3, none 0
+    run length: median 2, longest 3
+
+=== SMAP held_out channels ===
+persistence  seed 0  one-sided 6.47, high 33.42, low 2.28
+    recall: one-sided 30/49, high 22, low 1, two-sided 23; lost 8, kept by low 0, gained 1
+    false alarms: one_sided 36/36 (1.48/10k), high_only 11/11 (0.45/10k), low_only 13/13 (0.53/10k), two_sided 24/24 (0.98/10k)
+    val: low 2 runs in 27036 steps, time in low alarm 0.03%, lowest z -2.56
+    lost ['A-8#0', 'E-1#1', 'E-5#0', 'E-7#0', 'F-3#0', 'G-7#1', 'P-7#0', 'T-1#1']; gained ['A-7#0']
+    low-side false alarms by channel (flat share): A-7 12 (0.09), P-1 1 (0.07)
+lstm         seed 0  one-sided 7.04, high 20.20, low 2.43
+    recall: one-sided 31/49, high 23, low 8, two-sided 30; lost 7, kept by low 1, gained 6
+    false alarms: one_sided 13/13 (0.53/10k), high_only 17/17 (0.70/10k), low_only 49/49 (2.01/10k), two_sided 66/66 (2.71/10k)
+    val: low 2 runs in 26975 steps, time in low alarm 0.01%, lowest z -2.50
+    lost ['E-1#0', 'E-12#0', 'E-5#0', 'F-3#0', 'G-7#1', 'P-7#0', 'T-1#1']; gained ['A-7#0', 'A-9#0', 'D-3#0', 'D-4#0', 'E-8#0', 'S-1#0']
+    low-side false alarms by channel (flat share): A-2 3 (0.69), A-8 3 (0.91), A-9 17 (0.76), E-8 7 (0.68), F-3 3 (0.00), P-3 15 (0.40), S-1 1 (0.02)
+lstm         seed 1  one-sided 6.08, high 21.41, low 2.56
+    recall: one-sided 34/49, high 21, low 9, two-sided 29; lost 9, kept by low 4, gained 4
+    false alarms: one_sided 25/25 (1.03/10k), high_only 11/11 (0.45/10k), low_only 80/80 (3.28/10k), two_sided 91/91 (3.73/10k)
+    val: low 2 runs in 26975 steps, time in low alarm 0.02%, lowest z -2.89
+    lost ['E-1#0', 'E-12#0', 'E-12#1', 'E-5#0', 'E-7#0', 'F-3#0', 'G-7#1', 'P-7#0', 'T-1#1']; gained ['A-7#0', 'A-9#0', 'E-8#0', 'S-1#0']
+    low-side false alarms by channel (flat share): A-7 1 (0.09), A-8 2 (0.91), A-9 13 (0.76), E-8 1 (0.68), G-4 11 (0.95), P-3 51 (0.40), S-1 1 (0.02)
+lstm         seed 2  one-sided 7.74, high 20.20, low 2.44
+    recall: one-sided 28/49, high 21, low 5, two-sided 25; lost 5, kept by low 2, gained 2
+    false alarms: one_sided 13/13 (0.53/10k), high_only 11/11 (0.45/10k), low_only 24/24 (0.98/10k), two_sided 35/35 (1.44/10k)
+    val: low 2 runs in 26975 steps, time in low alarm 0.02%, lowest z -2.55
+    lost ['A-8#0', 'E-5#0', 'E-7#0', 'F-3#0', 'P-3#0']; gained ['A-7#0', 'A-9#0']
+    low-side false alarms by channel (flat share): A-7 12 (0.09), A-8 1 (0.91), A-9 1 (0.76), S-1 1 (0.02), T-3 9 (0.72)
+gru          seed 0  one-sided 6.51, high 23.21, low 2.68
+    recall: one-sided 30/49, high 22, low 5, two-sided 26; lost 8, kept by low 0, gained 4
+    false alarms: one_sided 26/26 (1.07/10k), high_only 11/11 (0.45/10k), low_only 33/33 (1.35/10k), two_sided 44/44 (1.81/10k)
+    val: low 2 runs in 26975 steps, time in low alarm 0.01%, lowest z -2.83
+    lost ['A-8#0', 'E-1#0', 'E-12#0', 'E-5#0', 'E-7#0', 'G-7#1', 'P-7#0', 'T-1#1']; gained ['A-7#0', 'A-9#0', 'D-3#0', 'D-4#0']
+    low-side false alarms by channel (flat share): A-2 2 (0.69), A-7 1 (0.09), A-9 2 (0.76), E-8 1 (0.68), P-3 26 (0.40), T-3 1 (0.72)
+gru          seed 1  one-sided 6.03, high 26.33, low 2.71
+    recall: one-sided 32/49, high 22, low 6, two-sided 27; lost 9, kept by low 1, gained 4
+    false alarms: one_sided 27/27 (1.11/10k), high_only 11/11 (0.45/10k), low_only 29/29 (1.19/10k), two_sided 40/40 (1.64/10k)
+    val: low 2 runs in 26975 steps, time in low alarm 0.03%, lowest z -2.96
+    lost ['E-1#0', 'E-12#0', 'E-12#1', 'E-5#0', 'E-7#0', 'F-3#0', 'G-7#1', 'P-7#0', 'T-1#1']; gained ['A-7#0', 'A-9#0', 'D-3#0', 'D-4#0']
+    low-side false alarms by channel (flat share): A-8 1 (0.91), A-9 10 (0.76), P-3 18 (0.40)
+gru          seed 2  one-sided 6.33, high 24.68, low 2.72
+    recall: one-sided 35/49, high 22, low 4, two-sided 26; lost 10, kept by low 3, gained 1
+    false alarms: one_sided 30/30 (1.23/10k), high_only 11/11 (0.45/10k), low_only 1/1 (0.04/10k), two_sided 12/12 (0.49/10k)
+    val: low 2 runs in 26975 steps, time in low alarm 0.02%, lowest z -3.16
+    lost ['A-8#0', 'E-1#0', 'E-12#0', 'E-12#1', 'E-5#0', 'E-7#0', 'F-3#0', 'G-7#1', 'P-7#0', 'T-1#1']; gained ['A-7#0']
+    low-side false alarms by channel (flat share): F-3 1 (0.00)
+
+=== MSL held_out channels ===
+persistence  seed 0  one-sided 47.11, high 54.79, low 1.57
+    recall: one-sided 4/25, high 4, low 0, two-sided 4; lost 0, kept by low 0, gained 0
+    false alarms: one_sided 4/4 (0.94/10k), high_only 3/3 (0.71/10k), low_only 11/11 (2.60/10k), two_sided 14/14 (3.31/10k)
+    val: low 1 runs in 11663 steps, time in low alarm 0.01%, lowest z -1.58
+    lost []; gained []
+    low-side false alarms by channel (flat share): F-7 3 (0.42), F-8 5 (0.64), P-11 3 (0.00)
+lstm         seed 0  one-sided 13.49, high 19.16, low 2.23
+    recall: one-sided 7/25, high 6, low 1, two-sided 7; lost 1, kept by low 0, gained 1
+    false alarms: one_sided 16/16 (3.78/10k), high_only 8/8 (1.89/10k), low_only 8/8 (1.89/10k), two_sided 16/16 (3.78/10k)
+    val: low 1 runs in 11663 steps, time in low alarm 0.32%, lowest z -4.11
+    lost ['P-11#1']; gained ['T-13#1']
+    low-side false alarms by channel (flat share): P-10 3 (0.09), P-14 3 (0.09), T-13 2 (0.00)
+lstm         seed 1  one-sided 28.99, high 55.32, low 2.45
+    recall: one-sided 6/25, high 4, low 0, two-sided 4; lost 2, kept by low 0, gained 0
+    false alarms: one_sided 6/6 (1.42/10k), high_only 1/1 (0.24/10k), low_only 10/10 (2.36/10k), two_sided 11/11 (2.60/10k)
+    val: low 1 runs in 11663 steps, time in low alarm 0.01%, lowest z -2.71
+    lost ['P-10#0', 'P-14#0']; gained []
+    low-side false alarms by channel (flat share): M-6 1 (0.99), P-10 3 (0.09), P-14 3 (0.09), T-13 3 (0.00)
+lstm         seed 2  one-sided 19.95, high 32.29, low 3.34
+    recall: one-sided 6/25, high 6, low 1, two-sided 7; lost 0, kept by low 0, gained 1
+    false alarms: one_sided 8/8 (1.89/10k), high_only 4/4 (0.94/10k), low_only 2/2 (0.47/10k), two_sided 6/6 (1.42/10k)
+    val: low 1 runs in 11663 steps, time in low alarm 0.12%, lowest z -4.22
+    lost []; gained ['T-13#1']
+    low-side false alarms by channel (flat share): T-13 2 (0.00)
+gru          seed 0  one-sided 20.34, high 28.03, low 2.40
+    recall: one-sided 7/25, high 7, low 0, two-sided 7; lost 0, kept by low 0, gained 0
+    false alarms: one_sided 12/12 (2.83/10k), high_only 9/9 (2.12/10k), low_only 0/0 (0.00/10k), two_sided 9/9 (2.12/10k)
+    val: low 1 runs in 11663 steps, time in low alarm 0.02%, lowest z -4.08
+    lost []; gained []
+    low-side false alarms by channel (flat share): 
+gru          seed 1  one-sided 33.45, high 38.42, low 2.88
+    recall: one-sided 6/25, high 6, low 0, two-sided 6; lost 0, kept by low 0, gained 0
+    false alarms: one_sided 4/4 (0.94/10k), high_only 2/2 (0.47/10k), low_only 0/0 (0.00/10k), two_sided 2/2 (0.47/10k)
+    val: low 1 runs in 11663 steps, time in low alarm 0.07%, lowest z -2.96
+    lost []; gained []
+    low-side false alarms by channel (flat share): 
+gru          seed 2  one-sided 29.78, high 33.44, low 2.65
+    recall: one-sided 6/25, high 6, low 0, two-sided 6; lost 0, kept by low 0, gained 0
+    false alarms: one_sided 7/7 (1.65/10k), high_only 4/4 (0.94/10k), low_only 9/9 (2.12/10k), two_sided 13/13 (3.07/10k)
+    val: low 1 runs in 11663 steps, time in low alarm 0.27%, lowest z -2.88
+    lost []; gained []
+    low-side false alarms by channel (flat share): P-10 1 (0.09), P-14 1 (0.09), T-12 4 (0.00), T-13 3 (0.00)

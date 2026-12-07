@@ -1,0 +1,461 @@
+{
+ "loss_curves": {
+  "smap_lstm_seed0": {
+   "best_epoch_0based": 12,
+   "epochs_run": 18,
+   "best_val_mse": 0.02059625918798979
+  },
+  "smap_lstm_seed1": {
+   "best_epoch_0based": 14,
+   "epochs_run": 20,
+   "best_val_mse": 0.02054351268622563
+  },
+  "smap_lstm_seed2": {
+   "best_epoch_0based": 11,
+   "epochs_run": 17,
+   "best_val_mse": 0.020997546456968327
+  },
+  "smap_gru_seed0": {
+   "best_epoch_0based": 25,
+   "epochs_run": 31,
+   "best_val_mse": 0.01947351146979758
+  },
+  "smap_gru_seed1": {
+   "best_epoch_0based": 24,
+   "epochs_run": 30,
+   "best_val_mse": 0.019626182145998667
+  },
+  "smap_gru_seed2": {
+   "best_epoch_0based": 49,
+   "epochs_run": 55,
+   "best_val_mse": 0.01879531859152283
+  },
+  "msl_lstm_seed0": {
+   "best_epoch_0based": 33,
+   "epochs_run": 39,
+   "best_val_mse": 0.04226419147451225
+  },
+  "msl_lstm_seed1": {
+   "best_epoch_0based": 44,
+   "epochs_run": 50,
+   "best_val_mse": 0.04184062008913739
+  },
+  "msl_lstm_seed2": {
+   "best_epoch_0based": 48,
+   "epochs_run": 54,
+   "best_val_mse": 0.041518927908348484
+  },
+  "msl_gru_seed0": {
+   "best_epoch_0based": 28,
+   "epochs_run": 34,
+   "best_val_mse": 0.04157152840687012
+  },
+  "msl_gru_seed1": {
+   "best_epoch_0based": 41,
+   "epochs_run": 47,
+   "best_val_mse": 0.04078709477167294
+  },
+  "msl_gru_seed2": {
+   "best_epoch_0based": 47,
+   "epochs_run": 53,
+   "best_val_mse": 0.04149159540455879
+  },
+  "orbitval_lstm_seed0": {
+   "best_epoch_0based": 18,
+   "epochs_run": 24,
+   "best_val_mse": 0.00872039937544181
+  },
+  "orbitval_lstm_seed1": {
+   "best_epoch_0based": 11,
+   "epochs_run": 17,
+   "best_val_mse": 0.011223757527082755
+  },
+  "orbitval_lstm_seed2": {
+   "best_epoch_0based": 4,
+   "epochs_run": 10,
+   "best_val_mse": 0.013439716490584808
+  },
+  "orbitval_gru_seed0": {
+   "best_epoch_0based": 20,
+   "epochs_run": 26,
+   "best_val_mse": 0.009257230714194535
+  },
+  "orbitval_gru_seed1": {
+   "best_epoch_0based": 24,
+   "epochs_run": 30,
+   "best_val_mse": 0.00796474563021054
+  },
+  "orbitval_gru_seed2": {
+   "best_epoch_0based": 18,
+   "epochs_run": 24,
+   "best_val_mse": 0.00958622189174594
+  }
+ },
+ "stuck_trace": {
+  "persistence": {
+   "threshold": 5.579939305297172,
+   "detected": false,
+   "in_fault_runs": 0,
+   "recovery_runs": 0,
+   "false_runs": 0,
+   "max_score_in_fault": 1.352330460426836,
+   "mean_abs_err_fault_stuck": 0.03191627307570902
+  },
+  "lstm": {
+   "threshold": 5.659637506663475,
+   "detected": false,
+   "in_fault_runs": 0,
+   "recovery_runs": 1,
+   "false_runs": 0,
+   "max_score_in_fault": 3.060423440678834,
+   "mean_abs_err_fault_stuck": 0.1599479039510091
+  },
+  "gru": {
+   "threshold": 5.917402789746544,
+   "detected": false,
+   "in_fault_runs": 0,
+   "recovery_runs": 2,
+   "false_runs": 0,
+   "max_score_in_fault": 2.027451644951818,
+   "mean_abs_err_fault_stuck": 0.14864042806358385
+  }
+ },
+ "ci": {
+  "smap_persistence_seed0": [
+   30,
+   49,
+   0.46238549092022957,
+   0.7480255172092238
+  ],
+  "msl_persistence_seed0": [
+   4,
+   25,
+   0.04537945237170959,
+   0.3608284544592721
+  ],
+  "smap_lstm_seed0": [
+   31,
+   49,
+   0.4828776911693928,
+   0.7657758444633889
+  ],
+  "msl_lstm_seed0": [
+   7,
+   25,
+   0.12071668850406664,
+   0.49387682180625553
+  ],
+  "smap_lstm_seed1": [
+   34,
+   49,
+   0.5458475634947542,
+   0.8174805523541264
+  ],
+  "msl_lstm_seed1": [
+   6,
+   25,
+   0.09356443933174288,
+   0.4512880178166864
+  ],
+  "smap_lstm_seed2": [
+   28,
+   49,
+   0.42210405203591267,
+   0.7118047757521904
+  ],
+  "msl_lstm_seed2": [
+   6,
+   25,
+   0.09356443933174288,
+   0.4512880178166864
+  ],
+  "smap_gru_seed0": [
+   30,
+   49,
+   0.46238549092022957,
+   0.7480255172092238
+  ],
+  "msl_gru_seed0": [
+   7,
+   25,
+   0.12071668850406664,
+   0.49387682180625553
+  ],
+  "smap_gru_seed1": [
+   32,
+   49,
+   0.5036128022805357,
+   0.783275621892519
+  ],
+  "msl_gru_seed1": [
+   6,
+   25,
+   0.09356443933174288,
+   0.4512880178166864
+  ],
+  "smap_gru_seed2": [
+   35,
+   49,
+   0.5673702803535063,
+   0.8341582083454184
+  ],
+  "msl_gru_seed2": [
+   6,
+   25,
+   0.09356443933174288,
+   0.4512880178166864
+  ],
+  "orbitval_persistence_seed0_power_brownout_0.05": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_persistence_seed0_power_brownout_0.1": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_persistence_seed0_sensor_noise_0.1": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_persistence_seed0_eclipse_power_stress_0.1": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_persistence_seed0_sensor_drift_1.0": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_persistence_seed0_stuck_sensor_1.0": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_lstm_seed0_power_brownout_0.05": [
+   13,
+   20,
+   0.4078114654671719,
+   0.8460907952154588
+  ],
+  "orbitval_lstm_seed0_power_brownout_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_lstm_seed0_sensor_noise_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_lstm_seed0_eclipse_power_stress_0.1": [
+   6,
+   20,
+   0.11893159040572772,
+   0.5427891822762891
+  ],
+  "orbitval_lstm_seed0_sensor_drift_1.0": [
+   5,
+   20,
+   0.08657146910143462,
+   0.49104587170795744
+  ],
+  "orbitval_lstm_seed0_stuck_sensor_1.0": [
+   5,
+   20,
+   0.08657146910143462,
+   0.49104587170795744
+  ],
+  "orbitval_lstm_seed1_power_brownout_0.05": [
+   10,
+   20,
+   0.2719578495607919,
+   0.7280421504392081
+  ],
+  "orbitval_lstm_seed1_power_brownout_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_lstm_seed1_sensor_noise_0.1": [
+   16,
+   20,
+   0.5633859970033317,
+   0.9426660029499672
+  ],
+  "orbitval_lstm_seed1_eclipse_power_stress_0.1": [
+   5,
+   20,
+   0.08657146910143462,
+   0.49104587170795744
+  ],
+  "orbitval_lstm_seed1_sensor_drift_1.0": [
+   4,
+   20,
+   0.05733399705003278,
+   0.4366140029966683
+  ],
+  "orbitval_lstm_seed1_stuck_sensor_1.0": [
+   1,
+   20,
+   0.0012650894979498047,
+   0.24873276277202777
+  ],
+  "orbitval_lstm_seed2_power_brownout_0.05": [
+   3,
+   20,
+   0.032070937185463715,
+   0.37892682654531396
+  ],
+  "orbitval_lstm_seed2_power_brownout_0.1": [
+   19,
+   20,
+   0.7512672372279723,
+   0.9987349105020502
+  ],
+  "orbitval_lstm_seed2_sensor_noise_0.1": [
+   18,
+   20,
+   0.6830172859809176,
+   0.9876514728297052
+  ],
+  "orbitval_lstm_seed2_eclipse_power_stress_0.1": [
+   2,
+   20,
+   0.012348527170294813,
+   0.31698271401908235
+  ],
+  "orbitval_lstm_seed2_sensor_drift_1.0": [
+   3,
+   20,
+   0.032070937185463715,
+   0.37892682654531396
+  ],
+  "orbitval_lstm_seed2_stuck_sensor_1.0": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_gru_seed0_power_brownout_0.05": [
+   11,
+   20,
+   0.3152781330405485,
+   0.7694221032240758
+  ],
+  "orbitval_gru_seed0_power_brownout_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_gru_seed0_sensor_noise_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_gru_seed0_eclipse_power_stress_0.1": [
+   5,
+   20,
+   0.08657146910143462,
+   0.49104587170795744
+  ],
+  "orbitval_gru_seed0_sensor_drift_1.0": [
+   4,
+   20,
+   0.05733399705003278,
+   0.4366140029966683
+  ],
+  "orbitval_gru_seed0_stuck_sensor_1.0": [
+   5,
+   20,
+   0.08657146910143462,
+   0.49104587170795744
+  ],
+  "orbitval_gru_seed1_power_brownout_0.05": [
+   15,
+   20,
+   0.5089541282920426,
+   0.9134285308985653
+  ],
+  "orbitval_gru_seed1_power_brownout_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_gru_seed1_sensor_noise_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_gru_seed1_eclipse_power_stress_0.1": [
+   5,
+   20,
+   0.08657146910143462,
+   0.49104587170795744
+  ],
+  "orbitval_gru_seed1_sensor_drift_1.0": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_gru_seed1_stuck_sensor_1.0": [
+   10,
+   20,
+   0.2719578495607919,
+   0.7280421504392081
+  ],
+  "orbitval_gru_seed2_power_brownout_0.05": [
+   11,
+   20,
+   0.3152781330405485,
+   0.7694221032240758
+  ],
+  "orbitval_gru_seed2_power_brownout_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_gru_seed2_sensor_noise_0.1": [
+   20,
+   20,
+   0.8315665290169147,
+   1.0
+  ],
+  "orbitval_gru_seed2_eclipse_power_stress_0.1": [
+   2,
+   20,
+   0.012348527170294813,
+   0.31698271401908235
+  ],
+  "orbitval_gru_seed2_sensor_drift_1.0": [
+   0,
+   20,
+   0.0,
+   0.16843347098308528
+  ],
+  "orbitval_gru_seed2_stuck_sensor_1.0": [
+   5,
+   20,
+   0.08657146910143462,
+   0.49104587170795744
+  ]
+ }
+}

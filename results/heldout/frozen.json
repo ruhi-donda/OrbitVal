@@ -1,0 +1,25 @@
+{
+  "commit": "3bb2e905cfc65f7f5565c7287acb684451662437",
+  "weights_dir": "results/stage3",
+  "weights_sha256": {
+    "msl_gru_seed0.pt": "3d9f666e41b0cf255e6c6588a1cc6594e99708e578e6b2112692990c21cac602",
+    "msl_gru_seed1.pt": "2b2f4eb8f0ede30355cbf453747097907e4d796414be0cebcb442bd788de9bde",
+    "msl_gru_seed2.pt": "56f92ea79bb80a2ee9cc56b219c6ad750e405a1a4b9d69a2a6b8df217a926f3c",
+    "msl_lstm_seed0.pt": "260d5a0f54633c1000bf6d2862d4dc788336509423e0549016f3413def22a54e",
+    "msl_lstm_seed1.pt": "d6a6b5de79b00776bb2cad668cae99d7e7969a2c0f97c00a2b64510866affe49",
+    "msl_lstm_seed2.pt": "fb708886c3ff31378c404d43da850d759d9947a9e59919cbe03a52bed9de9fed",
+    "orbitval_gru_seed0.pt": "0faeed757f27d62437a463836a12359e3ca2046cf6c5047d55cf0a9c1ccc0407",
+    "orbitval_gru_seed1.pt": "50664259f58e8723bb299a9ef64eec1e1b86be675543972d4d21a24d0f2f85bc",
+    "orbitval_gru_seed2.pt": "e354f44ff6399a47ce08144bfbb733a9b707e0eee66a47b62f2b4340ecc5b3c8",
+    "orbitval_lstm_seed0.pt": "1f24f8572b252cac9bde2b3b0bdab567c67498988eb253eadf5f5fc654571f08",
+    "orbitval_lstm_seed1.pt": "b31312c0119a9c22229b38d719c3dcb247475330134dd0825994d73f840e8e8c",
+    "orbitval_lstm_seed2.pt": "743600f4e4f957b4f0c67d4c77b74f900db8a3bafcd7001e8d3e7e7f8b54cf63",
+    "smap_gru_seed0.pt": "a69116838d52cad30408620df4c5628acaead9c592fe35e2f76dfa1f49cf06c8",
+    "smap_gru_seed1.pt": "d927aac175ea82b70ecf2acc41ba226b985c14ecc1fc8349b72b5f7a61b1d9f8",
+    "smap_gru_seed2.pt": "385d3b7b71c6bde386f9f7dc8df11a91d919cf3702f8c2153d1dc093d00742d8",
+    "smap_lstm_seed0.pt": "2f48e638a141d8ee3100c52f49ac2718bab6769eccb3b0e4dd662b713c05e2ef",
+    "smap_lstm_seed1.pt": "372b68bb8897417184ac51fb5410c036552f6af7ff34305a04b21e54e69a2e8d",
+    "smap_lstm_seed2.pt": "3d409aed17ce4bab6ee43a7edb95eb82ed545f9d50a88e9cfcb60a80e2a1c159"
+  },
+  "frozen_at": "2026-11-08T02:50:32-0500"
+}

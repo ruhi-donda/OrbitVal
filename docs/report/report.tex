@@ -1,0 +1,800 @@
+% CS462 final project report. Draft.
+%
+% Every number carries a "% src:" comment naming the repo file it comes from.
+% "log Dn" means docs/ml-project-log.md, decision or section Dn.
+% Held-out numbers: results/heldout/heldout_report.txt and results/heldout/heldout/*.json
+% (frozen run, commit 3bb2e90). Dev numbers are labelled "dev" in the text.
+% Generated figures/tables: scripts/make_report_figures.py -> figures/, generated/.
+%
+% Compile from docs/report/:  pdflatex report && pdflatex report
+
+\documentclass[10pt]{article}
+\usepackage[letterpaper, textwidth=5.5in, textheight=9in, top=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\graphicspath{{figures/}}
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\setlist{nosep, leftmargin=1.5em}
+
+\title{Which Faults Can a Learned Forecaster Catch?\\
+Validating Spacecraft Telemetry Anomaly Detectors with Fault Injection}
+\author{Ruhi Donda\\CS 462 Deep Learning, Rutgers University, Fall 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% Summary drafted from the findings; to be edited by the author.
+We compare a small LSTM and GRU forecaster against a persistence baseline
+(``the next value equals the current one'') as spacecraft telemetry fault
+detectors. All three share one scoring step, so only the forecast differs.
+On simulated CubeSat missions flown on two orbits never seen in training,
+the learned forecasters catch much smaller sudden faults than persistence: at
+brownout severity 0.1, persistence catches 0 of 20 missions, the LSTM 59 of 60
+and the GRU 60 of 60 (3 seeds $\times$ 20 missions).
+% src: results/heldout/heldout_report.txt, OrbitVal one-sided table
+On real NASA SMAP and MSL telemetry the gain is small: within seed-to-seed
+spread on SMAP, and 2--3 of 25 events on MSL.
+% src: log D34 "Against dev" paragraph
+Stuck sensors and slow drift are a blind spot for every detector. The cause is
+the scoring rule, which alarms only on large forecast error, not the network:
+a frozen reading is easy to predict. A two-sided variant that also alarms on
+unusually low error does not remove this blind spot.
+\end{abstract}
+
+% =====================================================================
+\section{Problem}
+
+A satellite streams housekeeping telemetry (power, battery, temperature,
+attitude sensors) throughout its mission. A fault detector reads this stream
+and raises an alarm when the readings stop looking normal. The task studied
+here is unsupervised, online anomaly detection on univariate telemetry
+channels: a detector may train only on normal data, must score each step
+using past values only, and must keep false alarms under a fixed budget.
+
+We use the common forecast-then-flag formulation. A forecaster predicts
+$x_t$ from the preceding window; a large forecast error is evidence of a
+fault. The question is not only whether a deep forecaster beats a trivial one
+on average, but \emph{which} faults, at \emph{which} severities, each detector
+can and cannot see. Answering that needs ground truth that real telemetry
+does not provide: exact fault onsets, controlled severities, and a fault-free
+copy of the same mission. We therefore evaluate on both real labelled
+telemetry (NASA SMAP and MSL~\cite{hundman2018}) and synthetic telemetry with
+injected faults from OrbitVal, an open-source CubeSat stress-testing tool.
+
+% =====================================================================
+\section{Motivation}
+
+Spacecraft faults are rare and mostly unlabelled, so supervised training is
+rarely possible. Operators also bear the cost of false alarms: each one takes
+attention, and frequent ones teach operators to ignore the system. A useful
+evaluation therefore fixes a false-alarm budget and then asks how many faults
+are caught and how quickly.
+
+Small-satellite teams need this information before launch: which faults
+their on-board detection misses, and how late it catches the rest. Real
+datasets cannot answer it, because labelled events are few and their
+severity is unknown. Fault injection into simulated telemetry can, as long as
+the simulated signal has realistic structure (here, eclipses driven by real
+orbit propagation) and the evaluation is protected against tuning on the test
+data.
+
+Evaluation choices also matter. Point-adjusted F1, which counts a whole
+anomaly segment as detected if any one step is flagged, can make even random
+scores look competitive~\cite{kim2022}. We report event-level recall under a
+fixed false-alarm budget instead, with point-wise metrics as a secondary
+view.
+
+% =====================================================================
+\section{Proposed Approach}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{pipeline.pdf}
+  \caption{Forecast-then-flag pipeline. Only the forecaster differs between
+  detectors. The error, smoothing, rolling z-score and threshold are shared
+  and have no learned parameters. $B$: batch size; $T$: series length.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Shared scoring}
+Every detector outputs only a one-step forecast $\hat{x}_t$ made from values
+before $t$. The anomaly score is then computed the same way for all detectors
+(Figure~\ref{fig:pipeline}; \texttt{orbitval/ml/scoring.py}):
+% src: log D7; orbitval/ml/scoring.py ScoreConfig
+\begin{align*}
+e_t &= |x_t - \hat{x}_t|, \qquad
+s_t = \alpha e_t + (1-\alpha) s_{t-1},\ \alpha = \tfrac{2}{10+1}
+\quad\text{(EWMA, span 10)},\\
+z_t &= \frac{s_t - \operatorname{mean}(s_{t-250:t})}
+            {\max\!\big(\operatorname{std}(s_{t-250:t}),\,10^{-3}\big)} .
+\end{align*}
+The rolling window covers the previous 250 steps and excludes step $t$.
+Because $z_t$ is relative to each channel's own recent history, one threshold
+can serve all channels of a spacecraft. An alarm is raised when
+$z_t > \tau$. Since only the forecast differs, any difference in results
+comes from the forecaster, not from post-processing.
+
+\paragraph{Threshold.} $\tau$ is set from normal validation data alone: the
+lowest value whose false-alarm rate is at most 2 per 10{,}000 steps, and stays
+at or below that for every higher threshold (the count is not monotone in
+$\tau$). A false alarm is an alarm \emph{run}: consecutive alarm steps count
+once. Thresholds that maximise F1 were rejected because they tune on the
+labels being measured.
+% src: log D9, D10; orbitval/ml/threshold.py
+
+\subsection{Forecasters}
+\textbf{Persistence} predicts $\hat{x}_t = x_{t-1}$. It has no parameters and
+is the bar a learned model must clear: a model that cannot beat ``nothing
+changes'' has not learned the signal's dynamics.
+
+\textbf{LSTM and GRU}~\cite{hochreiter1997,cho2014}: one recurrent layer with
+hidden size $H=32$ over a window of $L=64$ past values, followed by a linear
+layer applied to the last hidden state (code in
+\path{orbitval/ml/models/recurrent.py}). Tensor shapes at each step, for a
+batch of $B$ windows:
+% src: orbitval/ml/models/recurrent.py, orbitval/ml/data/windowing.py
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Step & Operation & Shape \\
+\midrule
+Channel series & one channel of one series & $(T,)$ \\
+Windowing & $X_i = x_{i:i+L}$, target $y_i = x_{i+L}$ & $X\!: (N, L, 1)$, $y\!: (N, 1)$, $N = T - L$ \\
+Pooling & concatenate all channels and series & $(N_{\text{total}}, 64, 1)$ \\
+Batch & sample $B$ windows & $(B, 64, 1)$ \\
+Recurrent layer & LSTM: $(h, c)$; GRU: $h$ & outputs $(B, 64, 32)$; $h_n$: $(1, B, 32)$ \\
+Last step & \texttt{out[:, -1, :]} & $(B, 32)$ \\
+Linear head & $\mathbb{R}^{32} \to \mathbb{R}$ & $(B, 1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Each channel is windowed on its own before pooling, so no window spans two
+channels or two missions.
+
+\paragraph{Parameter counts.} A PyTorch recurrent layer with input size 1 and
+hidden size 32 has, per gate block, $32\cdot1 + 32\cdot32 + 2\cdot32 = 1{,}120$
+parameters (input weights, recurrent weights, two bias vectors). The LSTM has
+4 gate blocks and the GRU 3, and the linear head adds $32+1=33$:
+LSTM $4\cdot1{,}120+33 = 4{,}513$, GRU $3\cdot1{,}120+33 = 3{,}393$.
+% src: log D24; results/stage3/run.log ("4513 params", "3393 params")
+
+\paragraph{Training.} The loop is written out by hand
+(\texttt{orbitval/ml/train.py}). Each batch: forward pass, mean squared error
+against the true next value, backward pass (backpropagation through the 64
+time steps), gradient norm clipped to 1.0 to guard against exploding
+gradients through the recurrence, then an Adam~\cite{kingma2015} step with
+learning rate $10^{-3}$. MSE corresponds to a Gaussian likelihood with fixed
+variance. Batch size is 256 and the training windows are reshuffled each
+epoch. After each epoch, MSE is measured on held-aside normal validation
+windows; the best weights are kept, training stops after 5 epochs without
+improvement, and runs are capped at 80 epochs. Each model is trained with
+seeds 0, 1 and 2; the seed sets both the initial weights and the shuffling.
+All training data is normal: the model learns what normal telemetry looks
+like, and anomalies are whatever it then predicts badly.
+% src: log D24; orbitval/ml/train.py TrainConfig; orbitval/ml/run_neural.py (torch.manual_seed)
+
+\paragraph{Why one univariate model per dataset.} We train one shared model per
+dataset (SMAP, MSL, OrbitVal), on all of that dataset's channels pooled,
+using only the telemetry value.
+% src: log D1, D25
+(i) The original telemanom approach trains one model per channel, which
+multiplies training cost by the number of channels~\cite{hundman2018}.
+(ii) SMAP and MSL files carry different numbers of one-hot command columns
+(25 and 55), so a single input format needs the value column alone.
+(iii) Pooling gives each model more training windows than any single channel
+would: Table~\ref{tab:windows} shows tens of thousands of windows per model
+against about 1{,}700--2{,}000 per SMAP or MSL channel on average. The cost is that the models cannot use command information or links
+between channels (for example, solar power driving battery charge). For
+OrbitVal, each channel is standardised with mean and standard deviation from
+the training missions, and forecasts are converted back to original units
+before scoring, so the shared scoring sees the same raw values as for
+persistence.
+% src: log D26; orbitval/ml/models/neural_detector.py
+
+\begin{table}[t]
+\centering
+\small
+\caption{Fixed settings, chosen before the first run and not tuned. The one
+exception: the epoch cap was raised from 30 to 80 after Stage~3 (Section~\ref{sec:results}).}
+\label{tab:hparams}
+% src: log D7, D8, D9, D11, D24; orbitval/ml/train.py; orbitval/ml/scoring.py; orbitval/ml/evaluate.py
+\begin{tabular}{ll}
+\toprule
+Window $L$ / hidden size $H$ & 64 / 32 \\
+Layers & 1 recurrent + 1 linear \\
+Loss / optimiser & MSE / Adam, lr $10^{-3}$ \\
+Batch size / gradient clip & 256 / norm 1.0 \\
+Epochs & at most 80, early stopping with patience 5 \\
+Seeds & 0, 1, 2 \\
+EWMA span / z-score window / std floor & 10 / 250 / $10^{-3}$ \\
+False-alarm budget & 2 alarm runs per 10{,}000 normal steps \\
+Warm-up (never scored) & 320 steps \\
+Recovery grace after an event & 74 steps (10 also reported) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Synthetic telemetry and fault injection}
+OrbitVal's built-in telemetry is constant, which any forecaster predicts
+perfectly, so a new generator derives every channel from orbit propagation
+(\texttt{orbitval/ml/sim/telemetry.py}). Illumination (sunlit, penumbra,
+umbra) comes from OrbitVal's eclipse computation. Solar power peaks near
+23\,W with a $\pm$20\% attitude oscillation (17-minute period); battery
+charge integrates net power against a 10\,W load and is clipped to
+[0, 20]\,Wh; temperature relaxes toward 25\,$^\circ$C in sun and
+$-10\,^\circ$C in eclipse ($\tau = 30$\,min); a three-axis magnetometer
+follows a dipole field along the ground track. Every channel has seeded
+Gaussian noise. Eclipse transitions are normal data.
+% src: log D13
+These are deliberate simplifications: a one-node thermal model, constant load,
+and a dipole field.
+
+Five fault types are injected (Table~\ref{tab:faults}). Their severity scales
+were set once, before the first evaluation, and have not been changed since.
+Three OrbitVal fault types that only flip availability flags or zero out
+channels outside the detectors' inputs were left out, because a simple rule
+catches them perfectly.
+% src: log D14
+
+\begin{table}[t]
+\centering
+\small
+\caption{Injected faults and their effect at severity $s \in \{0.05, 0.1,
+0.2, 0.35, 0.5, 0.75, 1.0\}$.}
+\label{tab:faults}
+% src: log D14; orbitval/ml/sim/missions.py SEVERITIES
+\begin{tabular}{ll}
+\toprule
+Fault & Effect \\
+\midrule
+\texttt{power\_brownout} & battery $\times(1-0.5s)$, solar $\times(1-0.9s)$ \\
+\texttt{sensor\_noise} & magnetometer noise std $0.1\cdot(10s)$\,$\mu$T (sensor's own: 0.02) \\
+\texttt{eclipse\_power\_stress} & in sunlight: solar $\times(1-s)$, battery $\times(1-0.2s)$, temperature $-20s\,^\circ$C \\
+\texttt{sensor\_drift} & temperature $+8s\,^\circ$C, rising linearly over the fault \\
+\texttt{stuck\_sensor} & solar frozen at its value at onset; severity has no effect \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two-sided variant}
+A frozen sensor should make the forecast error \emph{smaller}, which a
+high-side alarm can never flag. As an additional setting, the low side checks
+$-z_t$ against its own threshold calibrated on clean validation data, with the
+false-alarm budget split to 1 per 10{,}000 steps per side. The one-sided
+detector remains the headline setting.
+% src: log D32; orbitval/ml/two_sided.py
+
+% =====================================================================
+\section{Experimental Setup}
+
+\subsection{Data}
+\textbf{SMAP and MSL}~\cite{hundman2018}. Data were taken from the Kaggle
+mirror of the telemanom release, since the original download link returns
+403. Channel P-2 was removed because the label file lists it twice with
+different anomaly windows, and an unlabelled extra file (T-10) was ignored.
+% src: log D4, D5, D6
+That leaves 53 SMAP and 27 MSL channels.
+% src: log D3
+Each channel's training series is split chronologically 80/20 into train and
+validation; both are normal data and are never shuffled.
+% src: log D2
+The channels are then split once, with seed 0, into a dev group (30\%) and a
+held-out group (70\%): SMAP 16 dev / 37 held-out channels (18 / 49 test
+events), MSL 8 / 19 channels (11 / 25 test events). Only dev channels' test
+series were looked at during development. Thresholds use the validation series
+of all channels, which contain normal training data only.
+% src: log D3; results/heldout/heldout_report.txt (49, 25 events); log Stage 3 (18, 11 events)
+Per the telemanom README, values are scaled by the min/max of each test set;
+this comes with the dataset and affects all detectors equally.
+% src: log "Known weaknesses"
+
+\textbf{OrbitVal.} A mission is 24\,h at 60\,s per step (1{,}440 steps,
+about 15 orbits) with six channels. A faulty mission has exactly one 30-step
+fault, starting at step 380 or later, with labels taken from the fault's own
+activity test so they match the injected steps exactly.
+% src: log D15; orbitval/ml/sim/missions.py
+Train, validation and dev missions fly six orbits; test missions fly two
+orbits never used in training or tuning (575\,km / 60$^\circ$ and
+480\,km / 51.6$^\circ$), both inside the training range of altitude and
+inclination.
+% src: log D18; orbitval/ml/sim/missions.py ORBIT_POOL, TEST_ORBITS
+Splits use disjoint seed ranges. Models train on 20 clean missions; early
+stopping uses 10 clean validation missions and the threshold 30.
+% src: orbitval/ml/data/training_sets.py (n_train=20, n_val=10); log D27
+Each (fault, severity) cell has 20 missions. Within a split, replicate $r$
+uses the same base mission (orbit, noise, onset) for every fault and
+severity, so differences across the map come from the fault, not from
+sampling. Each mission is also flown without its fault on identical noise
+(the ``clean twin''), which shows whether a catch would also have fired
+with no fault present.
+% src: log D16, D35
+Table~\ref{tab:windows} gives the number of training and validation windows
+per model.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Windows per shared model. Mean per channel is the training count
+divided by the number of pooled channels. SMAP and MSL models train on the
+normal training series of all channels, held-out ones included (never their
+test series); OrbitVal pools 6 channels over 20 training missions.}
+\label{tab:windows}
+% src: results/stage3/run.log ("N train windows, M val"); log D3, D25; orbitval/ml/data/training_sets.py
+% Mean per channel: 104754/53 = 1976.5; 44926/27 = 1663.9; 165120/6 = 27520 (= 20 missions x 1376).
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & Channels pooled & Train windows & Val windows & Mean per channel \\
+\midrule
+SMAP & 53 & 104{,}754 & 27{,}037 & 1{,}977 \\
+MSL & 27 & 44{,}926 & 11{,}663 & 1{,}664 \\
+OrbitVal & 6 & 165{,}120 & 82{,}560 & 27{,}520 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each OrbitVal channel is scored separately by the same univariate detector,
+and the mission score is the maximum over channels: an alarm is raised if any
+channel is unusual.
+% src: log D17; orbitval/ml/sim/missions.py mission_scores
+
+\subsection{Metrics}
+Headline metrics: \textbf{event recall} (an event is detected if at least one
+alarm falls inside it), \textbf{false alarms per 10{,}000 normal steps} (alarm
+runs touching no event), and \textbf{median detection delay} in steps.
+Secondary: point-wise precision, recall and F1 with no point adjustment, and
+PR-AUC (average precision). Counts are pooled across channels or missions.
+% src: log D12; orbitval/ml/metrics.py
+The first 320 steps of every test series are never scored, for any detector,
+because the z-score needs 250 smoothed errors and the networks a 64-step
+window; no event lies entirely inside this warm-up.
+% src: log D8; log Stage 1 ("Unscoreable events 0")
+When a fault ends, the signal snaps back and a forecaster sees another large
+error. A new alarm run starting within 74 steps of an event's end is
+attributed to that event: it counts as neither a false alarm nor a detection.
+74 steps covers the 64-step input window plus the EWMA lag. False alarms are
+also reported with the original 10-step grace.
+% src: log D11
+
+\subsection{Protocol}
+All design choices and every result viewed during development came from dev
+data. The held-out data was scored once, after all settings were fixed, by a
+runner that first records the commit and the SHA-256 hash of every checkpoint
+and refuses uncommitted code, changed weights, or an existing result folder.
+After that run, nothing was retuned on its results: no threshold, budget,
+grace period, window, model or other setting. The two-sided setting was
+evaluated on dev before the held-out run and included in it as a fixed
+variant.
+% src: log D32, D34 (freeze rule 2026-11-07); results/heldout/frozen.json
+All dev results rebuild with \texttt{scripts/reproduce.sh}; a full rerun gave
+0 differences across all result files, and identical tensors for all 18
+checkpoints, on one machine (Apple Silicon, Python 3.13.2, PyTorch 2.15.0,
+NumPy 2.4.3). Training took about 90 minutes of CPU time in total for the
+18 runs (4 in parallel).
+% src: log D33; results/reproduce/environment.txt; log Stage 3 header
+Code is at \url{https://github.com/ruhi-donda/OrbitVal}, tag
+\texttt{v1.2.4-cs462}, which also holds the frozen held-out results, the
+checkpoints they were computed with, and the script that makes this report's
+figures.\footnote{The presentation's slide~3 linked tag
+\texttt{v1.2.2-cs462}. The detector code (\texttt{orbitval/}) is the same in
+both tags, and both contain the frozen held-out run (commit
+\texttt{3bb2e90}); \texttt{v1.2.4-cs462} adds this report and its inputs.}
+% src: git diff --stat v1.2.2-cs462 HEAD -- orbitval/ (empty); git merge-base --is-ancestor 3bb2e90 v1.2.2-cs462; results/slides/14_Ruhi_Donda.pptx slide 3
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+Unless marked \emph{dev}, every number in this section comes from the single
+frozen held-out run.
+
+\subsection{Training}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{loss_curves.pdf}
+  \caption{Training (faint) and validation MSE per epoch for every LSTM and
+  GRU run, from the saved checkpoints. Dots mark the epoch whose weights were
+  kept. Training loss is averaged over each epoch while the weights change,
+  which is why it can sit above validation loss.}
+  \label{fig:loss}
+\end{figure}
+
+Figure~\ref{fig:loss} shows the training curves. Every run ended through
+early stopping, after 10 to 55 epochs, well before the 80-epoch cap.
+% src: docs/report/generated/figure_numbers.json (loss_curves.epochs_run, min 10, max 55)
+Both networks forecast better
+than persistence on validation data (\emph{dev}, Table~\ref{tab:mse}). The
+OrbitVal LSTM varies most across seeds: its best epochs were 18, 11 and 4
+(counting from 0), and seed 2 has a validation MSE about 50\% higher than
+seed 0.
+% src: log "Known weaknesses" (OrbitVal LSTM best epochs 18, 11, 4; val MSE 0.0087 to 0.0134); results/stage3/run.log
+
+\begin{table}[t]
+\centering
+\small
+\caption{One-step forecast MSE on normal validation data (\emph{dev}; lower
+is better). OrbitVal is in standardised units.}
+\label{tab:mse}
+% src: log Stage 3 "Forecast error on validation"
+\begin{tabular}{lccc}
+\toprule
+& Persistence & LSTM (3 seeds) & GRU (3 seeds) \\
+\midrule
+SMAP & 0.0306 & 0.0205--0.0210 & 0.0188--0.0196 \\
+MSL & 0.0552 & 0.0415--0.0423 & 0.0408--0.0416 \\
+OrbitVal & 0.0200 & 0.0087--0.0134 & 0.0080--0.0096 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Raising the epoch cap from 30 to 80 (\emph{dev}) changed nothing on OrbitVal,
+where every run had already stopped earlier. It changed 1 of 6 SMAP runs and
+5 of 6 MSL runs, lowering their validation MSE by 3--6\% on MSL. Across these
+six changed runs, event recall rose once, fell three times and was unchanged
+twice, which is within seed-to-seed variation.
+% src: log Stage 3 "30 vs 80 epochs"
+
+\subsection{Real telemetry: SMAP and MSL}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Held-out SMAP (37 channels, 49 events) and MSL (19 channels, 25
+events), one-sided detector at a budget of 2. FA: false alarms per 10k normal
+steps with grace 74.}
+\label{tab:telemanom}
+% src: results/heldout/heldout_report.txt (one-sided lines); log D34 tables
+\begin{tabular}{llcccccc}
+\toprule
+& & \multicolumn{3}{c}{SMAP} & \multicolumn{3}{c}{MSL} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Detector & Seed & Recall & FA & Delay & Recall & FA & Delay \\
+\midrule
+Persistence & -- & 30/49 & 1.48 & 34 & 4/25 & 0.94 & 11 \\
+LSTM & 0 & 31/49 & 0.53 & 33 & 7/25 & 3.78 & 14 \\
+LSTM & 1 & 34/49 & 1.03 & 34 & 6/25 & 1.42 & 13 \\
+LSTM & 2 & 28/49 & 0.53 & 38 & 6/25 & 1.89 & 13 \\
+GRU & 0 & 30/49 & 1.07 & 29 & 7/25 & 2.83 & 14 \\
+GRU & 1 & 32/49 & 1.11 & 28 & 6/25 & 0.94 & 14 \\
+GRU & 2 & 35/49 & 1.23 & 34 & 6/25 & 1.65 & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Held-out event recall with 95\% Clopper--Pearson intervals (in
+percent). Intervals treat events as independent trials, which events on the
+same channel may not be.}
+\label{tab:ci-telemanom}
+\input{generated/ci_telemanom.tex}
+\end{table}
+
+On SMAP the networks detect between 28 and 35 of 49 events against 30 for
+persistence (Table~\ref{tab:telemanom}). The difference of $-2$ to $+5$
+events is within the spread between seeds, and the confidence intervals of
+all seven runs overlap heavily (Table~\ref{tab:ci-telemanom}). On MSL every
+network run beats persistence, by 2--3 of 25 events, but the intervals are
+wide (persistence 5--36\%, best runs 12--49\%) and two of seven MSL runs
+exceed the false-alarm budget (LSTM seed 0 at 3.78 and GRU seed 0 at 2.83 per
+10k). SMAP stays within budget for every run.
+% src: results/heldout/heldout_report.txt; generated/ci_telemanom.tex
+Point-wise F1 is at most 0.013 and PR-AUC 0.149--0.182 for every run on both
+datasets.
+% src: log D34 tables (Point F1 max 0.013 SMAP LSTM seed 1; PR-AUC min 0.149 MSL persistence, max 0.182 SMAP GRU seed 2)
+Point recall is low by construction: during a long anomaly the rolling window
+fills with large errors and the z-score fades, which does not affect event
+recall or delay but does affect point-wise metrics.
+% src: log D7
+The held-out recall rates are close to the dev rates on SMAP (dev 56--83\%,
+held-out 57--71\%) and lower on MSL (dev 27--45\%, held-out 16--28\%).
+% src: log D34 "Against dev"
+
+\subsection{Synthetic telemetry: OrbitVal on held-out orbits}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{heldout_detectability.png}
+  \caption{Held-out orbits: missions where the fault was caught, by fault and
+  severity. Persistence: 20 missions per cell. LSTM and GRU: 3 seeds
+  $\times$ the same 20 missions. One-sided detector, budget 2 per 10k.}
+  \label{fig:map}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Held-out OrbitVal, missions detected out of 20 per run, with 95\%
+Clopper--Pearson intervals (percent) in brackets. Intervals are given per
+seed because the three seeds share the same 20 missions, so the pooled
+60 are not independent trials.}
+\label{tab:ci-orbitval}
+\setlength{\tabcolsep}{3pt}
+\input{generated/ci_orbitval.tex}
+\end{table}
+
+Figure~\ref{fig:map} shows the held-out detectability maps and
+Table~\ref{tab:ci-orbitval} the per-seed counts for selected cells.
+
+\textbf{Sudden faults.} At severity 0.1, persistence catches no brownout and
+no sensor-noise fault (0/20 each); the LSTM catches 59/60 and 54/60, and the
+GRU 60/60 and 60/60. Persistence needs severity 0.2 to catch most brownouts
+(17/20) and 0.5 for most sensor-noise faults (19/20). At severity 0.05 the GRU
+still catches 37/60 brownouts (11, 15, 11 per seed), and the LSTM 26/60 (13,
+10, 3). For eclipse power stress the networks' advantage is small at 0.1
+(LSTM 13/60, GRU 12/60, persistence 0/20) and large at 0.2 (60/60 against
+0/20). From severity 0.5 up, all three detectors catch nearly every
+brownout, sensor-noise and eclipse-stress fault.
+% src: results/heldout/heldout_report.txt; generated/ci_orbitval.tex; results/heldout/heldout/orbitval_*.json
+Per-seed intervals at severity 0.1 (brownout: 75--100\% or 83--100\% for each
+network run, against 0--17\% for persistence) do not overlap, so this result
+is not explained by the small number of missions.
+% src: generated/ci_orbitval.tex
+
+\textbf{Stuck sensor and drift.} A frozen solar sensor is caught in 0/20
+missions by persistence, 6/60 by the LSTM and 20/60 by the GRU. Drift at full
+severity is caught in 0/20, 12/60 and 4/60. Every stuck-sensor catch occurs in
+a mission whose fault window crosses an eclipse transition; none occurs when
+the freeze falls in steady sun or steady eclipse.
+% src: results/heldout/heldout_report.txt; log D34 ("Stuck catches are all in eclipse crossings again (LSTM 42, GRU 140 of 273 crossing missions; 0 of 147 sunlit or eclipse)")
+
+\textbf{Clean twins.} For persistence and the GRU, no catch also fires on the
+fault-free twin. For the LSTM, leaving out catches whose alarm also fires on
+the twin removes exactly one mission from every non-empty cell except drift at
+severity 1.0: brownout at 0.1 goes from 59/60 to 58/60 and at 0.2 and above
+from 60/60 to 59/60, sensor noise at 0.1 from 54/60 to 53/60, eclipse stress
+at 0.1 from 13/60 to 12/60, and stuck sensor from 6/60 to 5/60. Drift at 1.0
+stays at 12/60. Those removed catches may be chance.
+% src: results/heldout/heldout_report.txt, "OrbitVal held-out orbits, lstm" block,
+%      "one-sided at 2" vs "one-sided at 2, alarm not also in the clean twin" tables
+
+\subsection{Why the stuck sensor is missed}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{stuck_trace.pdf}
+  \caption{A stuck solar sensor in steady sun (\emph{dev} mission 0, onset
+  step 768; model seed 0). Top: measured solar power, the fault-free twin,
+  and each detector's forecast. Bottom: mission surprise score (maximum over
+  channels) and the alarm threshold (dotted). Red: fault window; grey: eclipse.
+  No detector alarms inside the fault. The LSTM and GRU scores cross the line
+  only after the fault, within the 74-step recovery grace period.}
+  \label{fig:stuck}
+\end{figure}
+
+Figure~\ref{fig:stuck} shows one stuck-sensor mission in steady sun. Once the
+reading freezes, the forecast follows it: the networks' input window goes flat
+and they predict flat, as persistence does. In this mission the mean absolute
+solar forecast error during the fault is 0.03\,W for persistence and 0.16\,W
+and 0.15\,W for the LSTM and GRU, and the highest mission score inside the
+fault (1.35, 3.06, 2.03) stays well below the thresholds (5.58, 5.66, 5.92).
+% src: docs/report/generated/figure_numbers.json (stuck_trace); orbitval/ml/app/weights/manifest.json (thresholds)
+Across all \emph{dev} stuck-sensor missions (Table~\ref{tab:stuck}), the
+error during the fault fell, relative to the clean twin, in every sunlit
+mission for every detector and seed. It rose for the networks only when the
+freeze crossed an eclipse transition the model expected, and every
+stuck-sensor detection came from those windows. Since the score alarms only
+on high error, a falling error can never raise an alarm.
+% src: log Stage 3 "Does forecast error go down when the sensor freezes?"
+
+\begin{table}[t]
+\centering
+\small
+\caption{Stuck solar sensor, \emph{dev} missions: mean absolute forecast error
+(W) inside the fault window, clean twin $\to$ frozen, and detections. Ranges
+and lists are per seed. One further mission fell inside an eclipse; its error
+also went down for every detector.}
+\label{tab:stuck}
+% src: log Stage 3 "Does forecast error go down when the sensor freezes?"
+\begin{tabular}{llll}
+\toprule
+Fault window & Persistence & LSTM & GRU \\
+\midrule
+Sunlit ($n=8$): error & $0.538 \to 0.022$ & ${\sim}0.28 \to {\sim}0.12$ & ${\sim}0.25 \to {\sim}0.13$ \\
+Sunlit: detected & 0/8 & 0, 0, 0 & 0, 0, 0 \\
+Crossing a transition ($n=11$): error & $1.044 \to 0.008$ & ${\sim}1.04 \to 1.5$--$4.0$ & ${\sim}0.94 \to 5.6$--$6.1$ \\
+Crossing: detected & 0/11 & 7, 0, 0 & 7, 10, 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Drift fails for a different reason: at full severity the error does rise in
+most \emph{dev} missions (GRU seed 0: 0.231 to 0.321\,$^\circ$C), but by too
+little to cross the threshold. A one-step forecaster anchors on its latest
+inputs and follows a slow ramp, and the rolling z-score adapts to it as well.
+% src: log Stage 3 "Drift at severity 1.0"
+
+\subsection{Two-sided alarms}
+The low-side alarm did not remove the blind spot. On held-out OrbitVal, the
+low side caught 0 faults attributable to it for every detector.
+% src: log D34 "Two-sided on held-out data"
+The reason is the floor of the score: on the solar channel, $z_t$ cannot go
+much below $-\operatorname{mean}/\operatorname{std}$ of its trailing window,
+about $-0.9$ because eclipse crossings put large errors in that window, while
+the low thresholds were 2.70--2.97 (\emph{dev}). Clean solar data reaches the
+same depth, because normal eclipses also give near-zero error. To this score,
+a stuck solar sensor looks like an eclipse.
+% src: log D32 "Why the low side can't catch a stuck solar sensor"
+Splitting the budget also costs events. On \emph{dev} SMAP channels, the
+two-sided setting lost 2--7 of 18 events per run, nearly all of them from the
+high side: at a budget of 1 per 10k, validation allows only 2 alarm runs, and
+the high-side threshold rose from 6.0--7.7 to 20.2--33.4.
+% src: log D32 SMAP bullets
+On held-out SMAP, two-sided recall per run is 23; 30, 29, 25; 26, 27, 26 of 49
+(persistence; LSTM seeds 0--2; GRU seeds 0--2), 1--9 fewer than one-sided.
+Held-out evaluation uses the same thresholds, so this drop is consistent with
+the dev mechanism; we did not break the held-out losses down by side.
+% src: results/heldout/heldout_report.txt (two-sided lines); log D34 (thresholds from the same validation data as dev)
+
+\subsection{False alarms on new orbits}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{false_alarms_dev_vs_heldout.png}
+  \caption{False alarms per 10k steps on clean missions (20 per orbit set),
+  dev orbits against held-out orbits. Bars: mean over seeds; dots: seeds.
+  Dashed: the budget of 2 used to set the threshold on validation data.}
+  \label{fig:fa}
+\end{figure}
+
+The threshold is calibrated to 2 false alarms per 10k steps on clean
+validation missions from the training orbits. On clean missions from the
+held-out orbits, the mean rate is 4.46 for persistence, 4.76 for the LSTM
+and 2.83 for the GRU, against 2.23, 2.83 and 3.57 on clean \emph{dev}
+missions (Figure~\ref{fig:fa}). Persistence and the LSTM became noisier on new
+orbits and the GRU quieter. Even on dev orbits all three exceed the
+validation budget on faulted missions (mean 2.49, 2.99 and 3.61 per 10k at
+grace 74).
+% src: log D34 ("Clean-twin false alarms per 10k"); log Stage 3 "False alarms on faulted missions"
+
+% =====================================================================
+\section{Key Findings}
+
+\begin{enumerate}
+\item \textbf{Learned forecasters catch much smaller sudden faults on unseen
+orbits.} At severity 0.1, the LSTM and GRU catch 54--60 of 60 brownout and
+sensor-noise faults where persistence catches none, and the per-seed
+confidence intervals do not overlap.
+\item \textbf{On real SMAP/MSL telemetry the gain is small.} The networks
+forecast better (Table~\ref{tab:mse}), but on SMAP their event recall is
+within seed spread of persistence, and on MSL they gain 2--3 of 25 events
+with wide intervals and two runs over the false-alarm budget.
+\item \textbf{Better forecasting did not mean better detection.} Longer
+training lowered forecast error on MSL without a consistent change in recall
+(\emph{dev}).
+\item \textbf{Stuck sensors and slow drift are a blind spot caused by the
+scoring, not the model.} A frozen reading is easy to predict, so the error
+falls and a high-error alarm cannot fire. The networks catch stuck sensors
+only when the freeze crosses an eclipse. Alarming on low error does not help,
+because to this score a frozen solar sensor looks like an eclipse.
+\item \textbf{Calibrated false-alarm rates do not transfer predictably.} A
+threshold set on clean validation data from training orbits gave between
+2.83 and 4.76 false alarms per 10k on new orbits, in different directions for
+different detectors.
+\end{enumerate}
+
+% =====================================================================
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Missing baselines.} Persistence is the only baseline. There is
+no comparison with the original telemanom model (one LSTM per channel with
+nonparametric dynamic thresholding~\cite{hundman2018}), with non-deep-learning
+detectors such as Isolation Forest or ARIMA, or with a Transformer
+forecaster, which was dropped for time. These cannot be added to this study:
+the held-out data has been scored once and frozen, and any new detector
+evaluated on it now would be chosen with knowledge of its results. Our SMAP/MSL
+numbers are therefore not comparable with published telemanom results, which
+also use command inputs and per-channel models.
+% src: log D19, D20, D34 freeze rule
+\item \textbf{Synthetic data.} OrbitVal telemetry comes from a simplified
+simulator (one-node thermal model, constant load, dipole field), and faults
+are applied to measured values without feedback into the battery model. The
+networks may partly learn the simulator.
+% src: log D13
+\item \textbf{Small samples.} 49 SMAP and 25 MSL held-out events, unevenly
+spread across channels; 20 missions per OrbitVal cell, with missions in a
+replicate sharing a base mission across cells, so counts across severities
+are not independent. Thresholds rest on very few validation alarm runs, and
+MSL thresholds varied from 13.49 to 33.45 across seeds (\emph{dev}).
+% src: log "Known weaknesses"; log D32 Limits
+\item \textbf{Simplified models.} One univariate model per dataset cannot
+use command inputs or links between channels. No hyperparameter search or
+ablations were run. Early stopping with patience 5 ended some runs very
+early (OrbitVal LSTM seed 2 at epoch 4).
+% src: log D1, D20, D24, D25, "Known weaknesses"
+\item \textbf{False-alarm budget not met out of sample.} Clean held-out-orbit
+missions and faulted dev missions both exceed the validation budget for some
+detectors.
+\item \textbf{One held-out run and one machine.} Results were reproduced
+exactly on one machine; other hardware or library versions may give slightly
+different floating-point results.
+% src: log D33
+\item \textbf{Single-scene figure.} Figure~\ref{fig:stuck} shows one chosen
+dev mission (selected by a written rule for the demo, model seed 0); the
+rates in Table~\ref{tab:stuck} and Figure~\ref{fig:map} are the general
+result.
+% src: log D29
+\end{itemize}
+
+Future work: a direct zero-variance check for frozen sensors, with its own
+threshold on clean data and care for legitimately flat channels (solar in
+umbra, a full battery); multi-step forecasting for slow drift; and a
+multichannel model.
+% src: log D36; results/slides/14_Ruhi_Donda.pptx / docs/slide-outline.md slide 13 "Next"
+
+% =====================================================================
+\section{AI Use Disclosure}
+
+Claude Code (Anthropic) wrote most of the code in \texttt{orbitval/ml/} and
+the scripts under a staged plan that I approved stage by stage, drafted the
+presentation slides, generated the report figures and confidence-interval
+tables (\texttt{scripts/make\_report\_figures.py}), and drafted this report
+from the repository's code, result files and project log. I reviewed each
+stage before the next one started. The design decisions, including the ones
+that changed the plan, are recorded with dates in the project log,
+\texttt{docs/ml-project-log.md} (entries D1--D36). Among them: the 74-step
+recovery grace period (D11), raising the epoch cap to 80 (D24), the corrected
+two-sided design with a separate low-side threshold (D32), the rule freezing
+the held-out results (D34), and deferring the zero-variance detector (D36).
+% src: log D11, D24, D32, D34, D36 ("user decision" entries); docs/slide-outline.md slide 15
+Numbers in this report were checked against the raw result files.
+
+\TODO{What I did myself.}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\small
+
+\bibitem{cho2014}
+K.~Cho, B.~van Merri\"enboer, C.~Gulcehre, D.~Bahdanau, F.~Bougares,
+H.~Schwenk, and Y.~Bengio.
+\newblock Learning phrase representations using {RNN} encoder--decoder for
+statistical machine translation.
+\newblock In \emph{Proc.\ EMNLP}, pages 1724--1734, 2014.
+\newblock doi:10.3115/v1/D14-1179.
+
+\bibitem{hochreiter1997}
+S.~Hochreiter and J.~Schmidhuber.
+\newblock Long short-term memory.
+\newblock \emph{Neural Computation}, 9(8):1735--1780, 1997.
+\newblock doi:10.1162/neco.1997.9.8.1735.
+
+% pages: Crossref metadata for doi:10.1145/3219819.3219845 (ACM DL page returned 403)
+\bibitem{hundman2018}
+K.~Hundman, V.~Constantinou, C.~Laporte, I.~Colwell, and T.~Soderstrom.
+\newblock Detecting spacecraft anomalies using {LSTMs} and nonparametric
+dynamic thresholding.
+\newblock In \emph{Proc.\ 24th ACM SIGKDD International Conference on
+Knowledge Discovery \& Data Mining (KDD)}, pages 387--395, 2018.
+\newblock doi:10.1145/3219819.3219845.
+
+\bibitem{kim2022}
+S.~Kim, K.~Choi, H.-S. Choi, B.~Lee, and S.~Yoon.
+\newblock Towards a rigorous evaluation of time-series anomaly detection.
+\newblock In \emph{Proc.\ AAAI Conference on Artificial Intelligence},
+36(7):7194--7201, 2022.
+\newblock doi:10.1609/aaai.v36i7.20680.
+
+\bibitem{kingma2015}
+D.~P. Kingma and J.~Ba.
+\newblock Adam: A method for stochastic optimization.
+\newblock In \emph{International Conference on Learning Representations
+(ICLR)}, 2015.
+\newblock arXiv:1412.6980.
+
+\end{thebibliography}
+
+\end{document}
