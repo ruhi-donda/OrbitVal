@@ -34,7 +34,7 @@
 \title{Which Faults Can a Learned Forecaster Catch?\\
 Validating Spacecraft Telemetry Anomaly Detectors with Fault Injection}
 \author{Ruhi Donda\\CS 462 Deep Learning, Rutgers University, Fall 2026\\[2pt]
-\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.4-cs462}}
+\small Code: \url{https://github.com/ruhi-donda/OrbitVal/tree/v1.2.5-cs462}}
 \date{}
 
 \begin{document}
@@ -392,12 +392,12 @@ NumPy 2.4.3). Training took about 90 minutes of CPU time in total for the
 18 runs (4 in parallel).
 % src: log D33; results/reproduce/environment.txt; log Stage 3 header
 Code is at \url{https://github.com/ruhi-donda/OrbitVal}, tag
-\texttt{v1.2.4-cs462}, which also holds the frozen held-out results, the
+\texttt{v1.2.5-cs462}, which also holds the frozen held-out results, the
 checkpoints they were computed with, and the script that makes this report's
 figures.\footnote{The presentation's slide~3 linked tag
 \texttt{v1.2.2-cs462}. The detector code (\texttt{orbitval/}) is the same in
 both tags, and both contain the frozen held-out run (commit
-\texttt{3bb2e90}); \texttt{v1.2.4-cs462} adds this report and its inputs.}
+\texttt{3bb2e90}); \texttt{v1.2.5-cs462} adds this report and its inputs.}
 % src: git diff --stat v1.2.2-cs462 HEAD -- orbitval/ (empty); git merge-base --is-ancestor 3bb2e90 v1.2.2-cs462; results/slides/14_Ruhi_Donda.pptx slide 3
 
 % =====================================================================
@@ -713,7 +713,22 @@ the held-out results (D34), and deferring the zero-variance detector (D36).
 % src: log D11, D24, D32, D34, D36 ("user decision" entries); docs/slide-outline.md slide 15
 Numbers in this report were checked against the raw result files.
 
-\TODO{What I did myself.}
+I came up with the project idea and the fault types it tests (all five),
+choosing them because they are common CubeSat failure modes. I described what
+I wanted to Claude, used it to write prompts, and gave those prompts to Claude
+Code, which wrote all of the project code, generated the figures, and drafted
+this report under a staged plan I reviewed and approved at each stage. I made
+the main design decisions recorded in the project log: I corrected Claude's
+proposed two-sided alarm (D32), because a single threshold on $|z|$ could
+never fire on the low side since the error is bounded at zero; I extended the
+grace period from 10 to 74 steps (D11), because the 64-step input window
+still contains faulty data after a fault ends; and I set the freeze rule that
+nothing is retuned after the held-out run (D34). I downloaded and explored the
+NASA SMAP/MSL data, ran the simulator and watched the injected faults appear
+in the telemetry, and presented the results on Nov 20 using output from the
+demo. I did not write the project code, but I wrote parts of the core
+OrbitVal simulator this project builds on. I checked five key numbers in this
+report against the raw result files.
 
 % =====================================================================
 \begin{thebibliography}{9}
